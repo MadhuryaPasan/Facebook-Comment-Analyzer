@@ -19,3 +19,17 @@ To use the components in your app, import them as follows:
 ```tsx
 import { Button } from "@/components/ui/button";
 ```
+
+
+
+
+Responsibilities
+Folder	Responsibility
+components/post-card	UI only
+services	Application-level post operations
+providers	Communicate with external data sources
+mappers	Convert external responses to your application format
+schemas	Validate incoming API responses
+types	Shared TypeScript contracts
+app/api	Optional Next.js server-side API endpoints
+lib	Shared infrastructure

@@ -12,6 +12,7 @@ import { AspectRatio } from "../ui/aspect-ratio"
 import { useRouter } from "next/navigation"
 import { ContextMenu, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger } from "../ui/context-menu"
 import { toast } from "../ui/toast"
+import ReactionsCard from "../reactions"
 
 const REACTION_META = [
   { key: "like", label: "Like", icon: "👍" },
@@ -262,8 +263,7 @@ export const PostCard = ({
                 <span className="tabular-nums">{formatCount(totalReactions)}</span>
               </div>
 
-              {/* No actions: value is controlled and has no change handler */}
-              <ToggleGroup
+              {/* <ToggleGroup
                 value={selectedReaction ?? []}
                 aria-label="Reactions"
                 className="grid w-full grid-cols-7 gap-1 rounded-xl bg-muted/40 p-1"
@@ -294,7 +294,8 @@ export const PostCard = ({
                     </Tooltip>
                   )
                 })}
-              </ToggleGroup>
+              </ToggleGroup> */}
+              <ReactionsCard reactions={reactions}/>
             </section>
 
             <ToggleGroup value={[]} aria-label="Engagement" className="flex w-full gap-3">
@@ -382,7 +383,7 @@ export const PostCard = ({
         </Card>
 
       </ContextMenuTrigger>
-      <ContextMenueLogic postID={postID} />
+      <PostContextMenueLogic postID={postID} />
     </ContextMenu>
   )
 }
@@ -392,7 +393,7 @@ export const PostCard = ({
 
 
 
-function ContextMenueLogic({ postID }: { postID?: string }) {
+function PostContextMenueLogic({ postID }: { postID?: string }) {
   const router = useRouter();
   const handleCopy = async () => {
     if (!postID) return

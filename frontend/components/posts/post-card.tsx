@@ -200,9 +200,6 @@ export const PostCard = ({
   return (
     <ContextMenu>
       <ContextMenuTrigger>
-
-
-
         <Card
           data-post-id={postID}
           className="mx-auto w-full max-w-sm gap-0 overflow-hidden pt-0 shadow-lg"

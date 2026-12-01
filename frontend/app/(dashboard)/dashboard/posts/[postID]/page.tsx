@@ -13,7 +13,7 @@ const page = async ({ params, }: { params: Promise<{ postID: string }> }) => {
                 className="h-full rounded-lg "
             >
                 <ResizablePanel defaultSize={40}>
-                    <div className="flex h-full flex-col p-6">
+                    <div className="flex h-full flex-col p-2">
                         {/* <span className="font-semibold">Post ID: {postID}</span> */}
                         <PostDetailedCard id={postID} />
                     </div>
@@ -22,7 +22,7 @@ const page = async ({ params, }: { params: Promise<{ postID: string }> }) => {
                 <ResizableHandle withHandle />
 
                 <ResizablePanel defaultSize={60}>
-                    <div className="flex h-full  p-6">
+                    <div className="flex h-full w-full overflow-y-auto p-2">
                         <CommentList />
                     </div>
                 </ResizablePanel>

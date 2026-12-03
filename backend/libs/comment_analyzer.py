@@ -19,10 +19,9 @@ String values must match the enums in `app/shared/enums.py`, so ingestion can
 build an `AnalysisResult` from the dict without any mapping.
 """
 
-from typing import Any
 from typesafe_sdk import Choice, Noul, Score, TypeSafeClient
 from tqdm import tqdm
-from config import Config
+from app.core.config import Config
 
 class commentProcessor:
     """Classifies Facebook comments (issue category, sentiment, churn risk)

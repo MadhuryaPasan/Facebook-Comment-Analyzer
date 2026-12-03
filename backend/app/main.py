@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.tags import OPENAPI_TAGS
 from app.api.v1.router import api_v1_router
-from config import Config
+from app.core.config import Config
 from app.core.exception_handlers import register_exception_handlers
 from app.core.logging import setup_logging
 

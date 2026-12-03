@@ -5,6 +5,6 @@ The queue library is not chosen yet: agree on it with the repo owner before
 adding a package (see AGENTS.md).
 """
 
-from config import Config
+from app.core.config import Config
 
 REDIS_URL = Config.REDIS_URL

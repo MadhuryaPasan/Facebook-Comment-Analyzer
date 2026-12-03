@@ -1,4 +1,4 @@
-from config import Config
+from app.core.config import Config
 from app.main import app
 
 __all__ = ["app"]

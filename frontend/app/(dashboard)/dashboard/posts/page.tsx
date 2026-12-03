@@ -1,7 +1,9 @@
 import React from "react"
 import { PostCard } from "@/components/posts/post-card"
 import { postService } from "@/app/features/posts"
-
+import { Button } from "@/components/ui/button"
+import { Field } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
 
 const Posts = async () => {
 
@@ -85,12 +87,21 @@ const Posts = async () => {
 
 
   return (
-    <div>
 
-      <section aria-label="Posts feed" className="space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+    <section>
+      <div className="p-5">
+        <span className='font-bold text-2xl'>POSTS</span>
+        <div className="pt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <Field orientation="horizontal" className="max-w-lg">
+            <Input type="search" placeholder="Search..." />
+            <Button>Search</Button>
+          </Field>
+          <span className='text-muted-foreground text-sm'>Showing {6} of {'2.3k'}</span>
+        </div>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
 
-          {/* {posts.map((post, index) => (
+        {/* {posts.map((post, index) => (
             < PostCard
               key={index}
               postID={post.id}
@@ -105,15 +116,14 @@ const Posts = async () => {
               negativeComments={post.sentiment?.negative ?? 0}
             />
           ))} */}
-          {postsList.map((post, index) => (
-            < PostCard
-              key={index}
-              {...post}
-            />
-          ))}
-        </div>
-      </section>
-    </div>
+        {postsList.map((post, index) => (
+          < PostCard
+            key={index}
+            {...post}
+          />
+        ))}
+      </div>
+    </section>
   )
 }
 

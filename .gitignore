@@ -1,1 +1,40 @@
+# Secrets: never commit tokens or credentials
 .env*
+!.env.example
+*.pem
+*.key
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# IDEs / editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Python (also covers other/Notebooks, which has no own .gitignore)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Node (also set in frontend/.gitignore)
+node_modules/
+
+# Logs
+*.log

@@ -37,10 +37,7 @@ class Config:
     DB_HOST: str = os.getenv("DB_HOST", "localhost")
     DB_PORT: str = os.getenv("DB_PORT", "5432")
     DB_NAME: str = os.getenv("DB_NAME", "comment_analyzer")
-    SQLALCHEMY_DATABASE_URI: str = os.getenv(
-        "DATABASE_URL",
-        f"postgresql+psycopg://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}",
-    )
+    SQLALCHEMY_DATABASE_URI: str = os.getenv("DATABASE_URL",f"postgresql+psycopg://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}")
 
     # Analyzer
     ANALYZER_MODEL_VERSION: str = os.getenv("ANALYZER_MODEL_VERSION", "analyzer-0.1.0")

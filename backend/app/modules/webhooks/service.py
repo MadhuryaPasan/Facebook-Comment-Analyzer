@@ -4,7 +4,7 @@ import json
 
 from fastapi import HTTPException
 
-from app.core.config import Config
+from config import Config
 
 
 class FBWebhookService:

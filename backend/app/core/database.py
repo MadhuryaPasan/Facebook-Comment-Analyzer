@@ -4,7 +4,7 @@ from functools import lru_cache
 from sqlalchemy.engine import Engine
 from sqlmodel import Session, create_engine
 
-from app.core.config import Config
+from config import Config
 
 
 @lru_cache(maxsize=1)

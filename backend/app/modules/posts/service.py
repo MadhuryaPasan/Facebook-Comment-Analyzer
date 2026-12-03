@@ -7,6 +7,7 @@ from app.modules.posts.models.schemas import (
     PostFilterParams,
     PostListResponseDTO,
     PostResponseDTO,
+    ReactionSummaryDTO,
     SentimentSummaryDTO,
 )
 
@@ -17,7 +18,17 @@ SAMPLE_POSTS = [
         message="Our new rice & curry menu is live! Order now.",
         created_time=datetime(2026, 11, 20, 10, 15, tzinfo=UTC),
         comment_count=84,
+        share_count=12,
         analyzed_count=80,
+        reaction_summary=ReactionSummaryDTO(
+            like=120,
+            love=35,
+            care=8,
+            haha=4,
+            wow=6,
+            sad=1,
+            angry=0,
+        ),
         sentiment_summary=SentimentSummaryDTO(positive=52, neutral=18, negative=10),
     ),
     PostResponseDTO(
@@ -25,7 +36,17 @@ SAMPLE_POSTS = [
         message="Delivery update: we now deliver until 10 pm.",
         created_time=datetime(2026, 11, 10, 9, 0, tzinfo=UTC),
         comment_count=30,
+        share_count=5,
         analyzed_count=30,
+        reaction_summary=ReactionSummaryDTO(
+            like=42,
+            love=12,
+            care=3,
+            haha=2,
+            wow=1,
+            sad=4,
+            angry=3,
+        ),
         sentiment_summary=SentimentSummaryDTO(positive=10, neutral=8, negative=12),
     ),
 ]

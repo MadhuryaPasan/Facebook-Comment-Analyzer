@@ -14,7 +14,7 @@ You need these three:
 |---|---|---|
 | **Git** | Get the code and push your work | `git --version` |
 | **uv** | Installs Python and all packages for the project | `uv --version` |
-| **PostgreSQL** | The database (only needed once we start using the DB) | `psql --version` |
+| **SQLite** | The local database (included with Python) | `python -c "import sqlite3"` |
 
 **Install uv** (it can also install Python 3.13 for you, so you don't need to install Python yourself):
 
@@ -92,8 +92,10 @@ Open `.env` and fill in the values:
 |---|---|
 | `FB_PAGE_ID` | The Facebook page id |
 | `FB_PAGE_ACCESS_TOKEN` | The page access token |
-| `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `DB_NAME` | Your local PostgreSQL details |
+| `DATABASE_URL` | Optional. Leave it out to use the local SQLite file `Backend/data/app.db` |
 | Everything else | Leave the default |
+
+Set `DATABASE_URL` to a PostgreSQL SQLAlchemy URL if you want to use PostgreSQL instead.
 
 > The app **won't start** without `FB_PAGE_ID` and `FB_PAGE_ACCESS_TOKEN`. Any placeholder value is fine until you need to call Facebook.
 
@@ -101,7 +103,15 @@ Open `.env` and fill in the values:
 
 ## 5. Run the backend
 
-From `Backend/`:
+From `Backend/`, first create the database tables:
+
+```bash
+uv run alembic upgrade head
+```
+
+This creates `Backend/data/app.db` (if it doesn't exist yet), builds every table, and adds a few sample posts so the API has data to return. The `data/` folder is in `.gitignore`, so each person has their own local database.
+
+Then start the server:
 
 ```bash
 uv run python main.py
@@ -190,7 +200,7 @@ load_dotenv(BACKEND / ".env")      # loads Backend/.env (token, DB settings)
 After that cell, project imports work:
 
 ```python
-from app.config import Config
+from app.core.config import Config
 from app.models.schemas.comment import RawComment
 ```
 
@@ -295,6 +305,48 @@ uv sync
 
 Run `uv sync` **every time you pull**. If someone added a package, it gets installed. If you skip this, you'll see `ModuleNotFoundError`.
 
+Then update your database, in case someone added a migration:
+
+```bash
+uv run alembic upgrade head
+```
+
+### Changing the database
+
+We use **Alembic** to change the database. Never edit tables by hand or delete `app.db` to "fix" the schema. Each change is a migration file in `Backend/alembic/versions/`, and everyone runs the same files in the same order.
+
+**To add or change a table:**
+
+1. Edit or add the SQLModel class (for example `app/modules/posts/models/entity.py`).
+2. If it's a new model, import it in `alembic/env.py` so Alembic can see it.
+3. Make sure your database is up to date first: `uv run alembic upgrade head`.
+4. Generate the migration:
+   ```bash
+   uv run alembic revision --autogenerate -m "add_comments_table"
+   ```
+5. **Open the new file in `alembic/versions/` and read it.** Autogenerate can miss things like renamed columns, which it treats as a drop and an add, and that loses the data.
+6. Apply it: `uv run alembic upgrade head`.
+7. Commit the migration file together with the model change.
+
+**To add data instead of changing tables** (for example sample rows), create an empty migration and write the inserts yourself:
+
+```bash
+uv run alembic revision -m "seed_something"
+```
+
+`alembic/versions/*_seed_sample_posts.py` is an example.
+
+**Useful commands:**
+
+| Command | What it does |
+|---|---|
+| `uv run alembic current` | Shows which migration your database is on |
+| `uv run alembic history` | Lists all migrations |
+| `uv run alembic upgrade head` | Applies every migration you don't have yet |
+| `uv run alembic downgrade -1` | Undoes the last migration |
+
+**Starting fresh:** to wipe your local database, delete the `Backend/data/` folder and run `uv run alembic upgrade head` again.
+
 ### Adding a new package
 
 Always use `uv add`, **never `pip install`**:
@@ -327,6 +379,8 @@ Then open a **Pull Request** on GitHub into `main` so someone can review it befo
 - **Always work on your own branch.** Never commit or push directly to `main`. Name branches `feature/...` or `fix/...`. See "Branching" above.
 - **Never commit `.env`.** It's in `.gitignore`. If a token is ever pushed by mistake, tell the team so it can be replaced.
 - **Never commit `.venv/`** or `__pycache__/`. Both are in `.gitignore` already.
+- **Never commit `data/app.db`.** Commit migration files in `alembic/versions/` instead, so everyone builds the same database.
+- **Never edit a migration that's already merged into `main`.** Others have already applied it. Create a new migration instead.
 - **Clear notebook outputs before committing**, and keep tokens out of notebooks (see step 7).
 - **Never use `pip install`.** Use `uv add`, otherwise your package won't be in `uv.lock`.
 - **Commit `pyproject.toml` and `uv.lock` together** whenever packages change.
@@ -345,5 +399,9 @@ Then open a **Pull Request** on GitHub into `main` so someone can review it befo
 | VS Code shows red import errors but the app runs | Select the `Backend/.venv` interpreter (step 6). |
 | Notebook asks to install `ipykernel` | Select the `Backend/.venv` kernel instead (step 7), then run `uv sync`. |
 | `ModuleNotFoundError: No module named 'app'` in a notebook | Run the setup cell from step 7 first. If it still fails, restart the kernel. |
-| `KeyError: 'FB_PAGE_ID'` in a notebook | The setup cell's `load_dotenv` must run **before** `from app.config import Config`. |
+| `KeyError: 'FB_PAGE_ID'` in a notebook | The setup cell's `load_dotenv` must run **before** `from app.core.config import Config`. |
 | `uv sync` fails after pulling | Make sure you're in `Backend/`, then try `uv sync --refresh`. |
+| `sqlite3.OperationalError: no such table: posts` | Your database has no tables yet. Run `uv run alembic upgrade head`. |
+| `sqlite3.OperationalError: unable to open database file` | The database folder is missing or the path is wrong. Check `DATABASE_URL` in `.env`, or remove it to use the default `data/app.db`. |
+| Alembic: `Target database is not up to date` | You have a migration you haven't applied. Run `uv run alembic upgrade head`, then generate your new one. |
+| Alembic: `Multiple head revisions are present` | You and a teammate both added a migration. Run `uv run alembic merge heads -m "merge"`, then `uv run alembic upgrade head`. |

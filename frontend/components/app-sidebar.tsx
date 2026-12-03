@@ -61,14 +61,6 @@ const data = {
           title: "Posts",
           url: "/dashboard/posts",
         },
-        {
-          title: "Starred",
-          url: "#",
-        },
-        {
-          title: "Settings",
-          url: "#",
-        },
       ],
     },
     {
@@ -77,15 +69,15 @@ const data = {
       icon: <BotIcon />,
       items: [
         {
-          title: "Genesis",
+          title: "Example",
           url: "#",
         },
         {
-          title: "Explorer",
+          title: "Example",
           url: "#",
         },
         {
-          title: "Quantum",
+          title: "Example",
           url: "#",
         },
       ],

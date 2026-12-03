@@ -4,7 +4,7 @@ from functools import lru_cache
 from sqlalchemy.engine import Engine
 from sqlmodel import Session, create_engine
 
-from config import Config
+from app.core.config import Config
 
 
 @lru_cache(maxsize=1)
@@ -14,6 +14,11 @@ def get_engine() -> Engine:
         Config.SQLALCHEMY_DATABASE_URI,
         echo=Config.BACKEND_DEBUG,
         pool_pre_ping=True,
+        connect_args=(
+            {"check_same_thread": False}
+            if Config.SQLALCHEMY_DATABASE_URI.startswith("sqlite")
+            else {}
+        ),
     )
 
 

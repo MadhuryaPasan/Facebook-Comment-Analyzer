@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 from typing import ClassVar
 
 from dotenv import load_dotenv
@@ -37,10 +38,9 @@ class Config:
     DB_HOST: str = os.getenv("DB_HOST", "localhost")
     DB_PORT: str = os.getenv("DB_PORT", "5432")
     DB_NAME: str = os.getenv("DB_NAME", "comment_analyzer")
-    SQLALCHEMY_DATABASE_URI: str = os.getenv(
-        "DATABASE_URL",
-        f"postgresql+psycopg://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}",
-    )
+    SQLITE_DATABASE_PATH = Path(__file__).resolve().parents[2] / "data" / "app.db"
+    SQLITE_DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    SQLALCHEMY_DATABASE_URI: str = os.getenv("DATABASE_URL",f"sqlite:///{SQLITE_DATABASE_PATH.as_posix()}")
 
     # Analyzer
     ANALYZER_MODEL_VERSION: str = os.getenv("ANALYZER_MODEL_VERSION", "analyzer-0.1.0")

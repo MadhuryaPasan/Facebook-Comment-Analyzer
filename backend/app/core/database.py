@@ -14,6 +14,11 @@ def get_engine() -> Engine:
         Config.SQLALCHEMY_DATABASE_URI,
         echo=Config.BACKEND_DEBUG,
         pool_pre_ping=True,
+        connect_args=(
+            {"check_same_thread": False}
+            if Config.SQLALCHEMY_DATABASE_URI.startswith("sqlite")
+            else {}
+        ),
     )
 
 

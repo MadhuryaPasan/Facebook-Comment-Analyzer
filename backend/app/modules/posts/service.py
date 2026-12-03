@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, time, timedelta
 
 from sqlmodel import Session
 
@@ -7,28 +7,12 @@ from app.modules.posts.models.schemas import (
     PostFilterParams,
     PostListResponseDTO,
     PostResponseDTO,
-    SentimentSummaryDTO,
 )
+from app.modules.posts.repository import PostRepository
 
-# Sample data used until the database is connected.
-SAMPLE_POSTS = [
-    PostResponseDTO(
-        post_id="1029384756_5566778899",
-        message="Our new rice & curry menu is live! Order now.",
-        created_time=datetime(2026, 11, 20, 10, 15, tzinfo=UTC),
-        comment_count=84,
-        analyzed_count=80,
-        sentiment_summary=SentimentSummaryDTO(positive=52, neutral=18, negative=10),
-    ),
-    PostResponseDTO(
-        post_id="1029384756_6677889900",
-        message="Delivery update: we now deliver until 10 pm.",
-        created_time=datetime(2026, 11, 10, 9, 0, tzinfo=UTC),
-        comment_count=30,
-        analyzed_count=30,
-        sentiment_summary=SentimentSummaryDTO(positive=10, neutral=8, negative=12),
-    ),
-]
+
+def _start_of_day(day: date) -> datetime:
+    return datetime.combine(day, time.min, tzinfo=UTC)
 
 
 class PostService:
@@ -37,18 +21,17 @@ class PostService:
     @staticmethod
     def get_posts(filters: PostFilterParams, db: Session) -> PostListResponseDTO:
         """Return posts matching the requested date-range filters."""
-        items = SAMPLE_POSTS
-        if filters.from_date is not None:
-            items = [p for p in items if p.created_time.date() >= filters.from_date]
-        if filters.to_date is not None:
-            items = [p for p in items if p.created_time.date() <= filters.to_date]
-        items = sorted(items, key=lambda p: p.created_time, reverse=True)
-        return PostListResponseDTO(items=items)
+        from_dt = _start_of_day(filters.from_date) if filters.from_date else None
+        to_dt = _start_of_day(filters.to_date + timedelta(days=1)) if filters.to_date else None
+        posts = PostRepository.list_posts(db, from_dt, to_dt)
+        return PostListResponseDTO(items=[PostResponseDTO.model_validate(p) for p in posts])
 
     @staticmethod
     def get_post(post_id: str, db: Session) -> PostResponseDTO:
         """Return a single post and its sentiment breakdown."""
-        for post in SAMPLE_POSTS:
-            if post.post_id == post_id:
-                return post
-        raise PostNotFoundException(post_id)
+        post = PostRepository.get_by_id(db, post_id)
+        if post is None:
+            raise PostNotFoundException(post_id)
+        # TODO: fill analyzed_count / sentiment_summary once comment analysis is stored
+        return PostResponseDTO.model_validate(post)
+

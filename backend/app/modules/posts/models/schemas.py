@@ -41,9 +41,9 @@ class PostResponseDTO(BaseModel):
     is_hidden: Annotated[bool, Field(description="Is this post hidden?")] = False
     comment_count: Annotated[int, Field(ge=0, description="Total comments on the post")]
     share_count: Annotated[int, Field(ge=0, description="Number of shared comments on the post")]
-    analyzed_count: Annotated[int, Field(ge=0, description="Comments that already have an analysis")]
+    analyzed_count: Annotated[int, Field(ge=0, description="Comments that already have an analysis")] = 0
     reaction_summary: Annotated[ReactionSummaryDTO, Field(description="Reaction counts")]
-    sentiment_summary: SentimentSummaryDTO
+    sentiment_summary: Annotated[SentimentSummaryDTO, Field(default_factory=SentimentSummaryDTO)]
 
 
 class PostListResponseDTO(BaseModel):

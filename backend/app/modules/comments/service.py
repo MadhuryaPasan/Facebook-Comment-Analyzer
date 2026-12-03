@@ -8,6 +8,7 @@ from app.modules.comments.models.schemas import (
     CommentResponseDTO,
     CommentSearchParams,
 )
+from app.modules.posts.exceptions import PostNotFoundException
 
 _MOCK_COMMENTS = [
     CommentDetailResponseDTO(
@@ -148,7 +149,45 @@ class CommentService:
         db: Session,
     ) -> CommentListResponseDTO:
         """Return comments belonging to a specific Facebook post."""
-        raise NotImplementedError("CommentService.get_post_comments is not implemented yet")
+
+        # With mock data, a post "exists" if it has at least one mock comment.
+        if not any(comment.post_id == post_id for comment in _MOCK_COMMENTS):
+            raise PostNotFoundException(post_id)
+
+        results: list[CommentResponseDTO] = []
+
+        for comment in _MOCK_COMMENTS:
+            analysis = comment.analysis
+
+            if comment.post_id != post_id:
+                continue
+
+            if filters.analyzed is not None:
+                is_analyzed = analysis is not None
+                if is_analyzed != filters.analyzed:
+                    continue
+
+            if filters.sentiment is not None and (
+                analysis is None or analysis.sentiment != filters.sentiment
+            ):
+                continue
+
+            if filters.intent is not None and (
+                analysis is None or analysis.intent != filters.intent
+            ):
+                continue
+
+            if filters.aspect is not None and (
+                analysis is None
+                or not any(aspect.aspect == filters.aspect for aspect in analysis.aspects)
+            ):
+                continue
+
+            results.append(
+                CommentResponseDTO.model_validate(comment.model_dump(exclude={"replies"}))
+            )
+
+        return CommentListResponseDTO(items=results)
 
     @staticmethod
     def get_comments(
@@ -210,3 +249,4 @@ class CommentService:
                 return comment
 
         raise CommentNotFoundException(comment_id)
+    

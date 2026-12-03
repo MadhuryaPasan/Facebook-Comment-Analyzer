@@ -1,1 +1,17 @@
 .env*
+
+# macOS
+.DS_Store
+
+# JetBrains IDEs
+.idea/
+
+# Python
+__pycache__/
+*.py[codz]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/

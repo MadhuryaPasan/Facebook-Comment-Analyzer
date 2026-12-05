@@ -55,5 +55,6 @@ export function mapPostToCardProps(post: PostDto): PostCardProps {
     positiveComments: post.sentiment_summary.positive,
     neutralComments: post.sentiment_summary.neutral,
     negativeComments: post.sentiment_summary.negative,
+    created_time: post.created_time,
   }
 }

@@ -85,17 +85,17 @@ const data = {
   ],
   projects: [
     {
-      name: "Example",
+      name: "Example1",
       url: "#",
       icon: <FrameIcon />,
     },
     {
-      name: "Example",
+      name: "Example2",
       url: "#",
       icon: <PieChartIcon />,
     },
     {
-      name: "Example",
+      name: "Example3",
       url: "#",
       icon: <MapIcon />,
     },

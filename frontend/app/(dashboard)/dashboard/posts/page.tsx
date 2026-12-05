@@ -8,6 +8,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Field } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import PostFilters from "@/components/posts/post-filters"
 
 interface PostPageProps {
   searchParams: Promise<{
@@ -29,6 +30,7 @@ function PostsGridSkeleton() {
 async function PostsGrid({ searchParams }: PostPageProps) {
   const { from, to } = await searchParams
   const result = await postService.getPosts({ from, to })
+  console.log(result)
 
   if (!result.ok) {
     return (
@@ -44,19 +46,35 @@ async function PostsGrid({ searchParams }: PostPageProps) {
 
   const posts = result.data.items
 
-  if (posts.length === 0) {
-    return (
-      <div className="px-5 py-12 text-center text-sm text-muted-foreground">
-        No posts found.
-      </div>
-    )
-  }
-
   return (
-    <div className="grid grid-cols-1 gap-5 px-5 pb-8 md:grid-cols-2 lg:grid-cols-4">
-      {posts.map((post) => (
-        <PostCard key={post.post_id} {...mapPostToCardProps(post)} />
-      ))}
+    <div className="grid grid-cols-1 px-5 pb-8">
+      <div className="flex flex-col gap-3 pb-5">
+        <Field orientation="horizontal" className="max-w-lg">
+          <Input type="search" placeholder="Search..." />
+          <Button>Search</Button>
+        </Field>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <PostFilters
+            defaultValue={{ from, to }}
+            syncSearchParams
+            className="py-0"
+          />
+          <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
+            Showing {posts.length} posts
+          </span>
+        </div>
+      </div>
+      {posts.length === 0 ? (
+        <div className="py-12 text-center text-sm text-muted-foreground">
+          No posts found.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
+          {posts.map((post) => (
+            <PostCard key={post.post_id} {...mapPostToCardProps(post)} />
+          ))}
+        </div>
+      )}
     </div>
   )
 }
@@ -66,12 +84,6 @@ export default function PostsPage({ searchParams }: PostPageProps) {
     <section>
       <div className="p-5">
         <span className="text-2xl font-bold">POSTS</span>
-        <div className="flex flex-col gap-3 pt-5 sm:flex-row sm:items-center sm:justify-between">
-          <Field orientation="horizontal" className="max-w-lg">
-            <Input type="search" placeholder="Search..." />
-            <Button>Search</Button>
-          </Field>
-        </div>
       </div>
 
       <Suspense fallback={<PostsGridSkeleton />}>

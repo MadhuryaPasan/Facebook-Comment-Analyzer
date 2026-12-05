@@ -59,6 +59,7 @@ export interface PostCardProps {
   totalCommentsCount?: number
   postShareCount?: number
   selectedSentiment?: string[]
+  created_time?: string
 }
 
 const toSafeCount = (value?: number): number => {
@@ -190,6 +191,7 @@ export const PostCard = ({
   positiveComments = 0,
   neutralComments = 0,
   negativeComments = 0,
+  created_time,
 }: PostCardProps) => {
   const router = useRouter()
 
@@ -220,6 +222,16 @@ export const PostCard = ({
     ? "This post is not visible to the public"
     : "This post is visible to the public"
 
+  const formattedDate = created_time
+    ? new Date(created_time).toLocaleString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+      })
+    : null
   return (
     <ContextMenu>
       <ContextMenuTrigger>
@@ -272,7 +284,12 @@ export const PostCard = ({
             )}
           </AspectRatio>
 
-          <CardHeader className="px-5 pt-4 pb-0">
+          <CardHeader className="px-5 pt-1 pb-0">
+            <span className="text-xs text-muted-foreground">
+              {formattedDate && (
+                <time dateTime={created_time}>{formattedDate}</time>
+              )}
+            </span>
             <p
               title={message.trim() || undefined}
               className="line-clamp-2 min-h-[2lh] text-sm leading-relaxed font-medium"

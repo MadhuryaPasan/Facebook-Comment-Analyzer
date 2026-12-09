@@ -1,0 +1,6 @@
+# Install the existing backend dependencies from backend/pyproject.toml,
+# or install these minimal runtime dependencies for the mini service.
+fastapi>=0.115
+uvicorn[standard]>=0.30
+requests>=2.32
+python-dotenv>=1.0

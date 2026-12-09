@@ -1,0 +1,1 @@
+"""Mini FastAPI application."""

@@ -79,7 +79,7 @@ def get_comment_threads(
     include_replies: Annotated[Literal["none", "flat", "nested"], Query(description="none: top-level only; flat: include replies as list items; nested: place replies under each parent.")] = "nested",
     max_threads: Annotated[int | None, Query(ge=1, le=1000, description="Optional cap on top-level comments.")] = None,
     order: Annotated[CommentOrder, Query(description="Preferred order of comments and replies.")] = "chronological",
-    pagination_size: Annotated[int, Query(ge=1, le=100, description="Requested items per Meta page.")] = 100,
+    pagination_size: Annotated[int | None, Query(ge=1, le=1000, description="Requested items per Meta page. Omit to use the client's configured page size. The client follows Meta pagination and returns all matching threads unless max_threads is set.")] = None,
 ) -> CommentListResponseDTO:
     """Fetch comment data in top-level, flat, or nested form."""
     data = CommentService.get_comment_threads_with_option(

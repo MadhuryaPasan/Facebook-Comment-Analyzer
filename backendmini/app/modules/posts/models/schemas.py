@@ -6,7 +6,7 @@ from backendmini.libs.meta_graph_client.models import FBPage, FBPost, FBPostPage
 #     pass
 
 class PostPageResponseDTO(FBPostPage):
-    """Response DTO for one page of posts."""
+    """Post collection response with Meta load-more cursor metadata."""
 
     pass
 

@@ -91,6 +91,23 @@ class FBRef(FBModel):
     id: str
 
 
+class FBCommentAttachmentTarget(FBModel):
+    """Linked Facebook object referenced by a comment attachment."""
+
+    id: str | None = None
+    url: str | None = None
+
+
+class FBCommentAttachment(FBModel):
+    """Media or link attached to a Facebook comment or reply."""
+
+    media: "FBAttachmentMedia | None" = None
+    target: FBCommentAttachmentTarget | None = None
+    title: str | None = None
+    type: str | None = None
+    url: str | None = None
+
+
 class FBShares(FBModel):
     count: int = Field(default=0, ge=0)
 
@@ -124,6 +141,9 @@ class FBMediaImage(FBModel):
 class FBAttachmentMedia(FBModel):
     image: FBMediaImage | None = None
     source: str | None = None
+
+
+FBCommentAttachment.model_rebuild()
 
 
 class FBAttachment(FBModel):
@@ -249,6 +269,16 @@ class FBComment(FBModel):
     comment_count: int = Field(default=0, ge=0)  # number of replies
     permalink_url: str | None = None
     is_hidden: bool = False
+    attachment: FBCommentAttachment | None = None
+    reactions: "FBCommentReactionCount" = Field(default_factory=lambda: FBCommentReactionCount())
+    replies: list["FBComment"] = Field(default_factory=list)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _populate_reactions(cls, data: Any) -> Any:
+        if isinstance(data, dict) and "reactions" not in data:
+            return {**data, "reactions": data}
+        return data
 
     @property
     def parent_id(self) -> str | None:
@@ -257,6 +287,23 @@ class FBComment(FBModel):
     @property
     def is_reply(self) -> bool:
         return self.parent is not None
+
+
+class FBCommentReactionCount(FBModel):
+    like: int = Field(default=0, validation_alias=AliasPath("like", "summary", "total_count"))
+    love: int = Field(default=0, validation_alias=AliasPath("love", "summary", "total_count"))
+    care: int = Field(default=0, validation_alias=AliasPath("care", "summary", "total_count"))
+    haha: int = Field(default=0, validation_alias=AliasPath("haha", "summary", "total_count"))
+    wow: int = Field(default=0, validation_alias=AliasPath("wow", "summary", "total_count"))
+    sad: int = Field(default=0, validation_alias=AliasPath("sad", "summary", "total_count"))
+    angry: int = Field(default=0, validation_alias=AliasPath("angry", "summary", "total_count"))
+
+
+class FBCommentPage(BaseModel):
+    data: list[FBComment]
+    count: int
+    has_more: bool = False
+    next_cursor: str | None = None
 
 
 # ---------- Page ----------
@@ -277,32 +324,4 @@ class FBPage(FBModel):
 # ---------- Comment thread ----------
 
 
-class FBCommentThread(FBModel):
-    """
-    A comment with its replies, nested to any depth:
-
-        comment
-        └── replies: [FBCommentThread, ...]
-                     └── replies: [FBCommentThread, ...]
-    """
-
-    comment: FBComment
-    replies: list["FBCommentThread"] = []
-
-    @property
-    def reply_count(self) -> int:
-        """Direct replies only."""
-        return len(self.replies)
-
-    @property
-    def total_reply_count(self) -> int:
-        """All replies at every depth below this comment."""
-        return sum(1 + r.total_reply_count for r in self.replies)
-
-    @property
-    def depth(self) -> int:
-        """How many levels of replies sit below this comment (0 = no replies)."""
-        return 1 + max((r.depth for r in self.replies), default=-1)
-
-
-FBCommentThread.model_rebuild()  # resolve the self-reference "FBCommentThread"
+FBComment.model_rebuild()

@@ -1,5 +1,5 @@
 from collections.abc import Iterator
-from datetime import date, datetime, time, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from typing import Any, Literal, Self, TypeVar
 
 import requests
@@ -19,7 +19,7 @@ from .exceptions import (
 )
 from .models import (
     FBComment,
-    FBCommentThread,
+    FBCommentPage,
     FBPage,
     FBPost,
     GraphErrorResponse,
@@ -57,12 +57,20 @@ class GraphClient:
         "id",
         "message",
         "created_time",
+        "attachment",
         "from",
         "parent{id}",
         "like_count",
         "comment_count",
         "permalink_url",
         "is_hidden",
+        "reactions.type(LIKE).limit(0).summary(true).as(like)",
+        "reactions.type(LOVE).limit(0).summary(true).as(love)",
+        "reactions.type(CARE).limit(0).summary(true).as(care)",
+        "reactions.type(HAHA).limit(0).summary(true).as(haha)",
+        "reactions.type(WOW).limit(0).summary(true).as(wow)",
+        "reactions.type(SAD).limit(0).summary(true).as(sad)",
+        "reactions.type(ANGRY).limit(0).summary(true).as(angry)",
     ]
 
     # Fields the models need; always added even if the caller passes custom `fields`
@@ -347,6 +355,16 @@ class GraphClient:
             raise ConfigurationError(f"{name} cannot be in the future.")
         return dt
 
+    @classmethod
+    def _to_until_bound(cls, value: date | datetime | None) -> datetime | None:
+        """Convert an inclusive date-only until to the next midnight UTC (exclusive)."""
+        if value is None:
+            return None
+        bound = cls._to_utc_datetime(value, "until")
+        if isinstance(value, datetime):
+            return bound
+        return bound + timedelta(days=1)
+
     @staticmethod
     def _validate_max_results(max_results: int | None) -> int | None:
         if max_results is None:
@@ -495,6 +513,20 @@ class GraphClient:
         )
         return self._to_model(FBComment, data)
 
+    def create_reply(self, comment_id: str, message: str) -> dict[str, Any]:
+        """Create a Page reply to a comment and return Meta's creation response."""
+        comment_id = self._validate_object_id(comment_id, "comment_id")
+        if not isinstance(message, str) or not message.strip():
+            raise ConfigurationError("Reply message cannot be empty.")
+        return self._send_request(
+            "POST", f"{comment_id}/comments", {"message": message.strip()}
+        )
+
+    def delete_comment(self, comment_id: str) -> dict[str, Any]:
+        """Delete a Page comment or reply that the configured token can manage."""
+        comment_id = self._validate_object_id(comment_id, "comment_id")
+        return self._send_request("DELETE", comment_id)
+
     def get_comment_threads(
         self,
         post_id: str,
@@ -502,7 +534,7 @@ class GraphClient:
         order: CommentOrder = "chronological",
         pagination_size: int | None = None,
         fields: list[str] | None = None,
-    ) -> list[FBCommentThread]:
+    ) -> list[FBComment]:
         """
         Return the comments on a post as a tree, replies nested at their real depth:
 
@@ -538,8 +570,173 @@ class GraphClient:
         )
         return self._build_tree(all_comments)
 
+    def get_comments_page(
+        self,
+        post_id: str,
+        since: date | datetime | None = None,
+        until: date | datetime | None = None,
+        order: CommentOrder = "chronological",
+        pagination_size: int | None = None,
+        fields: list[str] | None = None,
+        after: str | None = None,
+        get_all: bool = False,
+        max_results: int | None = None,
+        include_replies: bool = False,
+    ) -> FBCommentPage:
+        """Fetch comments for a post as one page or across all Meta pages.
+
+        Args:
+            post_id: Facebook post ID whose comments are requested.
+            since: Include comments created on or after this date or datetime.
+            until: Include comments created on or before this date or datetime.
+            order: Preferred Graph ordering, chronological or reverse_chronological.
+            pagination_size: Number of comments requested per Meta page.
+            fields: Graph fields to request. Defaults to COMMENT_FIELDS.
+            after: Cursor returned by a previous response for load-more requests.
+            get_all: Follow Meta's paging.next links until exhausted when True.
+            max_results: Optional overall cap. Valid only when get_all=True; omit
+                it to fetch all available matching comments.
+            include_replies: Include replies in the returned stream when True;
+                otherwise request top-level comments only.
+
+        Returns:
+            FBCommentPage with data and count. In one-page mode, has_more and
+            next_cursor support loading the next Meta page.
+        """
+        post_id = self._validate_object_id(post_id, "post_id")
+        since_dt = self._to_utc_datetime(since, "since") if since is not None else None
+        until_dt = self._to_until_bound(until)
+        if since_dt and until_dt and since_dt > until_dt:
+            raise ConfigurationError("since must be earlier than or equal to until.")
+        max_results = self._validate_max_results(max_results)
+        if max_results is not None and not get_all:
+            raise ConfigurationError("max_results requires get_all=True.")
+
+        params = self._collection_params(fields, self.COMMENT_FIELDS, self.REQUIRED_COMMENT_FIELDS, pagination_size)
+        params["filter"] = "stream" if include_replies else "toplevel"
+        params["order"] = self._validate_order(order)
+        if since_dt is not None:
+            params["since"] = int(since_dt.timestamp())
+        if until_dt is not None:
+            params["until"] = int(until_dt.timestamp())
+        if get_all:
+            raw_items = list(self._paginate(f"{post_id}/comments", params, max_results))
+            page = {"has_more": False, "next_cursor": None}
+        else:
+            page = self._request_collection_page(f"{post_id}/comments", params, after)
+            raw_items = page["items"]
+
+        comments: list[FBComment] = []
+        for item in raw_items:
+            comment = self._to_model(FBComment, item)
+            if since_dt is not None and comment.created_time < since_dt:
+                continue
+            if until_dt is not None and (
+                comment.created_time > until_dt if isinstance(until, datetime)
+                else comment.created_time >= until_dt
+            ):
+                continue
+            comments.append(comment)
+        return FBCommentPage(
+            data=comments,
+            count=len(comments),
+            has_more=page["has_more"] if not get_all else False,
+            next_cursor=page["next_cursor"] if not get_all else None,
+        )
+
+    def get_replies_page(
+        self,
+        comment_id: str,
+        since: date | datetime | None = None,
+        until: date | datetime | None = None,
+        order: CommentOrder = "chronological",
+        pagination_size: int | None = None,
+        fields: list[str] | None = None,
+        after: str | None = None,
+        get_all: bool = False,
+        max_results: int | None = None,
+        include_nested_replies: bool = False,
+    ) -> FBCommentPage:
+        """Fetch replies for a comment as one page or across all Meta pages.
+
+        Args:
+            comment_id: Parent comment ID.
+            since: Include replies created on or after this date or datetime.
+            until: Include replies created on or before this date or datetime.
+            order: Preferred Graph ordering, chronological or reverse_chronological.
+            pagination_size: Number of replies requested per Meta page.
+            fields: Graph fields to request. Defaults to COMMENT_FIELDS.
+            after: Cursor returned by a previous response for load-more requests.
+            get_all: Follow Meta's paging.next links until exhausted when True.
+            max_results: Optional overall cap. Valid only when get_all=True; omit
+                it to fetch all available matching replies.
+            include_nested_replies: Recursively fetch child replies for each result.
+
+        Returns:
+            FBCommentPage with reply data and load-more metadata when applicable.
+        """
+        comment_id = self._validate_object_id(comment_id, "comment_id")
+        since_dt = self._to_utc_datetime(since, "since") if since is not None else None
+        until_dt = self._to_until_bound(until)
+        if since_dt and until_dt and since_dt > until_dt:
+            raise ConfigurationError("since must be earlier than or equal to until.")
+        max_results = self._validate_max_results(max_results)
+        if max_results is not None and not get_all:
+            raise ConfigurationError("max_results requires get_all=True.")
+        params = self._collection_params(fields, self.COMMENT_FIELDS, self.REQUIRED_COMMENT_FIELDS, pagination_size)
+        params["order"] = self._validate_order(order)
+        if since_dt is not None:
+            params["since"] = int(since_dt.timestamp())
+        if until_dt is not None:
+            params["until"] = int(until_dt.timestamp())
+        if get_all:
+            raw_items = list(self._paginate(f"{comment_id}/comments", params, max_results))
+            page = {"has_more": False, "next_cursor": None}
+        else:
+            page = self._request_collection_page(f"{comment_id}/comments", params, after)
+            raw_items = page["items"]
+        replies: list[FBComment] = []
+        for item in raw_items:
+            reply = self._to_model(FBComment, item)
+            if since_dt is not None and reply.created_time < since_dt:
+                continue
+            if until_dt is not None and (
+                reply.created_time > until_dt if isinstance(until, datetime)
+                else reply.created_time >= until_dt
+            ):
+                continue
+            if include_nested_replies and reply.comment_count:
+                reply = reply.model_copy(update={
+                    "replies": self._load_reply_tree(reply, order, pagination_size, fields)
+                })
+            replies.append(reply)
+        return FBCommentPage(
+            data=replies,
+            count=len(replies),
+            has_more=page["has_more"] if not get_all else False,
+            next_cursor=page["next_cursor"] if not get_all else None,
+        )
+
+    def _load_reply_tree(
+        self, comment: FBComment, order: CommentOrder,
+        pagination_size: int | None, fields: list[str] | None,
+        seen: frozenset[str] = frozenset(),
+    ) -> list[FBComment]:
+        """Recursively load child comments, guarding against malformed cycles."""
+        seen = seen | {comment.id}
+        children: list[FBComment] = []
+        for child in self.get_replies(comment.id, order=order, pagination_size=pagination_size, fields=fields):
+            if child.id in seen:
+                continue
+            if child.comment_count:
+                child = child.model_copy(update={
+                    "replies": self._load_reply_tree(child, order, pagination_size, fields, seen)
+                })
+            children.append(child)
+        return children
+
     @staticmethod
-    def _build_tree(comments: list[FBComment]) -> list[FBCommentThread]:
+    def _build_tree(comments: list[FBComment]) -> list[FBComment]:
         """Turn a flat list of comments + replies into a nested tree using each comment's parent_id."""
         by_id = {c.id: c for c in comments}
 
@@ -552,12 +749,10 @@ class GraphClient:
                 # Top-level comment, or a reply whose parent we can't see (hidden/deleted): its own thread
                 roots.append(c)
 
-        def build(comment: FBComment, path: set[str]) -> FBCommentThread:
+        def build(comment: FBComment, path: set[str]) -> FBComment:
             path = path | {comment.id}  # guards against a parent cycle in bad data
             kids = [k for k in children.get(comment.id, []) if k.id not in path]
-            return FBCommentThread(
-                comment=comment, replies=[build(k, path) for k in kids]
-            )
+            return comment.model_copy(update={"replies": [build(k, path) for k in kids]})
 
         return [build(root, set()) for root in roots]
 
@@ -568,21 +763,19 @@ class GraphClient:
         pagination_size: int | None,
         fields: list[str] | None,
         _seen: frozenset[str] = frozenset(),
-    ) -> FBCommentThread:
+    ) -> FBComment:
         """Fetch a comment's replies (and their replies, ...) with get_replies and nest them."""
         seen = _seen | {comment.id}
-        replies: list[FBCommentThread] = []
+        replies: list[FBComment] = []
 
         if comment.comment_count > 0:
             for reply in self.get_replies(
                 comment.id, order=order, pagination_size=pagination_size, fields=fields
             ):
                 if reply.id not in seen:
-                    replies.append(
-                        self._build_thread(reply, order, pagination_size, fields, seen)
-                    )
+                    replies.append(self._build_thread(reply, order, pagination_size, fields, seen))
 
-        return FBCommentThread(comment=comment, replies=replies)
+        return comment.model_copy(update={"replies": replies})
 
     def _request_collection_page(
         self,
@@ -657,6 +850,7 @@ class GraphClient:
     def get_all_posts(
         self,
         since: date | datetime | None = None,
+        until: date | datetime | None = None,
         pagination_size: int | None = None,
         fields: list[str] | None = None,
         after: str | None = None,
@@ -672,6 +866,7 @@ class GraphClient:
 
         Args:
             since: Include posts created on or after this date or datetime.
+            until: Include posts created on or before this date or datetime.
             pagination_size: Number of posts to request per Meta page. Defaults to the
                 client's configured page size.
             fields: Graph API fields to request. Defaults to `POST_FIELDS`.
@@ -688,6 +883,9 @@ class GraphClient:
             includes `has_more` and `next_cursor` for requesting the next page.
         """
         since_dt = self._to_utc_datetime(since, "since") if since is not None else None
+        until_dt = self._to_until_bound(until)
+        if since_dt and until_dt and since_dt > until_dt:
+            raise ConfigurationError("since must be earlier than or equal to until.")
         max_results = self._validate_max_results(max_results)
 
         if max_results is not None and not get_all:
@@ -702,6 +900,8 @@ class GraphClient:
 
         if since_dt is not None:
             params["since"] = int(since_dt.timestamp())
+        if until_dt is not None:
+            params["until"] = int(until_dt.timestamp())
 
         endpoint = f"{self.page_id}/posts"
 
@@ -714,6 +914,11 @@ class GraphClient:
                 # Meta returns posts newest first.
                 if since_dt is not None and post.created_time < since_dt:
                     break
+                if until_dt is not None and (
+                    post.created_time > until_dt if isinstance(until, datetime)
+                    else post.created_time >= until_dt
+                ):
+                    continue
 
                 posts.append(post)
 
@@ -736,6 +941,11 @@ class GraphClient:
 
             if since_dt is not None and post.created_time < since_dt:
                 break
+            if until_dt is not None and (
+                post.created_time > until_dt if isinstance(until, datetime)
+                else post.created_time >= until_dt
+            ):
+                continue
 
             posts.append(post)
 

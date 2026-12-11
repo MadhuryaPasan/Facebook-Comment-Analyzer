@@ -275,8 +275,8 @@ class GraphClient:
     def _validate_pagination_size(pagination_size: int) -> int:
         if isinstance(pagination_size, bool) or not isinstance(pagination_size, int):
             raise ConfigurationError("pagination_size must be an integer.")
-        if not 1 <= pagination_size <= 100:
-            raise ConfigurationError("pagination_size must be between 1 and 100.")
+        if not 1 <= pagination_size <= 1000:
+            raise ConfigurationError("pagination_size must be between 1 and 1000.")
         return pagination_size
 
     def _validate_pagination_url(self, url: str) -> str:

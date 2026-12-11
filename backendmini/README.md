@@ -169,7 +169,23 @@ GET /api/v1/posts/POST_ID/comment-threads?include_replies=flat
 GET /api/v1/posts/POST_ID/comment-threads?include_replies=none
 ```
 
-`max_threads` limits the number of top-level comments. In `nested` mode, the client also fetches replies for those comments. This can make extra requests to Meta.
+`max_threads` sets the maximum number of top-level comments (threads) to return. It does not count replies.
+
+For example, this request returns up to 10 top-level comments and includes their replies in a nested `replies` list:
+
+```http
+GET /api/v1/posts/POST_ID/comment-threads?include_replies=nested&max_threads=10
+```
+
+This request returns up to 10 top-level comments without replies:
+
+```http
+GET /api/v1/posts/POST_ID/comment-threads?include_replies=none&max_threads=10
+```
+
+In `nested` mode, the client fetches replies for each selected top-level comment. This can make extra requests to Meta. If `max_threads` is omitted, the client follows Meta pagination and returns all matching threads. `max_threads` currently has no effect in `flat` mode.
+
+`pagination_size` controls the number of items requested in each Meta page. If omitted, the client uses its configured page size (`FB_PAGINATION_SIZE`) and follows Meta pagination until all matching results are fetched. The accepted range is 1 to 1000. A larger page size requests more items per Meta request; it does not set the total number of threads.
 
 To create a reply, send a JSON body:
 

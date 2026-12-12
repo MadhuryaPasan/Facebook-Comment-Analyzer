@@ -1,6 +1,6 @@
 # Backend Mini
 
-Backend Mini is a small FastAPI service. It sends requests to the Meta Graph API. It does not use a database or an analysis model.
+Backend Mini is a small FastAPI service. It sends requests to the Meta Graph API and uses a local Ollama decision model to classify Facebook comments for reports. It does not use a database.
 
 The code is separate from `backend/` and `frontend/`. Changes in this folder do not change those folders.
 
@@ -16,11 +16,14 @@ backendmini/
 │   ├── api/v1/router.py             # Adds feature routers to /api/v1
 │   └── modules/
 │       ├── posts/                   # Post routes, service, and response models
-│       └── comments/                # Comment routes, service, and response models
-└── libs/meta_graph_client/          # Local Meta client and Graph response models
+│       ├── comments/                # Comment routes, service, and response models
+│       └── report/                  # Comment report route, service, and response model
+└── libs/
+    ├── meta_graph_client/           # Local Meta client and Graph response models
+    └── comment_analyzer/            # Decision-model classifier and report models
 ```
 
-Use `router.py` for HTTP routes. Use `service.py` to call the Graph client. Use `libs/meta_graph_client/client.py` for Graph requests. Use `libs/meta_graph_client/models.py` for Meta response models.
+Use `router.py` for HTTP routes. Use `service.py` to connect routes to clients and libraries. Use `libs/meta_graph_client/client.py` for Graph requests and `libs/meta_graph_client/models.py` for Meta response models. Use `libs/comment_analyzer/report.py` to classify comments and build report data.
 
 ## Setup
 
@@ -32,14 +35,33 @@ Sync the project dependencies and create the virtual environment:
 uv sync --python 3.13
 ```
 
-Copy `.env.example` to `.env` in `backendmini/`. Set the Page ID and Page token:
+Copy `.env.example` to `.env` in `backendmini/`. Set the Page ID and Page token. Keep the comment analyzer settings if you use the report endpoint:
 
 ```text
 FB_PAGE_ID=your_page_id
 FB_PAGE_ACCESS_TOKEN=your_page_access_token
+COMMENT_ANALYZER_MODEL=tev1:0.8b
+COMMENT_ANALYZER_BASE_URL=http://localhost:11434
+COMMENT_ANALYZER_API_KEY=ollama
 ```
 
 The client checks the token and Page ID at startup. The token must have access to the Page and the requested Graph fields.
+
+### Set up Ollama for comment reports
+
+Install Ollama for Windows from the [Ollama download page](https://ollama.com/download/windows). Tev1 requires Ollama version 0.35 or later. See the [Tev1 model page](https://ollama.com/library/tev1) for model details.
+
+Open PowerShell and download the configured model:
+
+```powershell
+ollama --version
+ollama pull tev1:0.8b
+ollama list
+```
+
+Open the Ollama app so its local API is running. The default API address is `http://localhost:11434`, which matches `COMMENT_ANALYZER_BASE_URL` in `.env`. The value `ollama` for `COMMENT_ANALYZER_API_KEY` is a local client placeholder; it is not an Ollama account key.
+
+If you choose a different model, set `COMMENT_ANALYZER_MODEL` to its Ollama model name. The model must support the TypeSafe-compatible `system_one` decision API used by the analyzer.
 
 Start the server from the `backendmini` folder:
 
@@ -138,6 +160,60 @@ Enter dates in `YYYY-MM-DD` format. For example, to select December 11, 2026, se
 | `GET` | `/api/v1/comments/{comment_id}/replies/page` | Gets one page of replies or all matching replies. |
 | `POST` | `/api/v1/comments/{comment_id}/replies` | Creates a reply. |
 | `DELETE` | `/api/v1/comments/{comment_id}` | Deletes a comment or reply. |
+| `GET` | `/api/v1/reports/posts/{post_id}/commentreport` | Fetches a post's comments and returns a classification report. |
+
+### Comment report
+
+The report endpoint accepts a post ID. It fetches the post's comments and replies as a flat list, then classifies each returned item with the local Ollama model. It does not accept a request body or date filters.
+
+```http
+GET /api/v1/reports/posts/POST_ID/commentreport
+```
+
+The response puts the report inside `data`:
+
+```json
+{
+  "data": {
+    "total_customer_threads": 3,
+    "classified_customer_threads": 1,
+    "issues": {
+      "mobile_data": 1,
+      "coverage": 0,
+      "billing": 0,
+      "calls": 0,
+      "top_ups": 0,
+      "sms": 0,
+      "sim_activation": 0,
+      "app_access": 0,
+      "other": 0
+    },
+    "sentiment": {
+      "positive": 0,
+      "neutral": 0,
+      "negative": 1
+    },
+    "urgency": {
+      "routine": 0,
+      "urgent": 1
+    },
+    "spam": {
+      "count": 1,
+      "comment_ids": ["spam_comment_id"]
+    },
+    "no_message": {
+      "count": 1,
+      "comment_ids": ["empty_message_comment_id"]
+    }
+  }
+}
+```
+
+The values above are examples. `spam.comment_ids` contains IDs classified as spam. `no_message.comment_ids` contains IDs for comments with no text; the model does not classify those comments. Spam and no-text comments are excluded from issue, sentiment, urgency, and `classified_customer_threads` counts.
+
+The current analyzer counts each item in the flat list, including replies, as one entry. Therefore, `total_customer_threads` currently counts comments and replies returned by Meta. The endpoint may take time because it fetches all pages and sends each text item to the local model.
+
+If the report model fails or is unavailable, the endpoint returns a `COMMENT_REPORT_ERROR` response. Meta Graph API errors use the same error handler as the other endpoints.
 
 The comments page and replies page use the same pagination rules as posts. Use `after` with the returned `next_cursor` to load the next page. Use `get_all=true` to follow Meta pages. `max_results` sets an optional total cap when `get_all=true`. Both endpoints accept `since`, `until`, `order`, and `pagination_size`.
 

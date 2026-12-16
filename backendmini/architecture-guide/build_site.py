@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import html
 import re
+import shutil
 from pathlib import Path
 
 
@@ -39,7 +40,8 @@ def e(value: str) -> str:
 
 
 def gh(path: str, label: str | None = None) -> str:
-    return f'<a href="{REMOTE}{e(path)}" target="_blank" rel="noreferrer">{e(label or path)}</a>'
+    repo_path = f"backendmini/{path}" if path.startswith(("app/", "libs/", "main.py", ".env.example")) else path
+    return f'<a href="{REMOTE}{e(repo_path)}" target="_blank" rel="noreferrer">{e(label or path)}</a>'
 
 
 def code(text: str, lang: str = "text") -> str:
@@ -884,31 +886,32 @@ REVIEW = r'''
 </ol>
 <h2>Review boundary</h2>
 <p>The review covers the files in this repository at the time this page was written. It is not a security audit. Test authorization and error behavior before deployment.</p>
-<p>Open <a href="../docs/Facebook%20Comment%20Analyzer%20API%20Guide.pdf">the API PDF</a> for its original user guide. The source code is the authority for the current implementation.</p>
+<p>Open <a href="assets/pdfs/Facebook%20Comment%20Analyzer%20API%20Guide.pdf">the API PDF</a> for its original user guide. The source code is the authority for the current implementation.</p>
 '''
 
 
 RESOURCES = r'''
 <h2>Project guides</h2>
-<p>The repository includes two PDF guides. The previews below let you read them in a browser. Use the download links if your browser does not display a preview.</p>
+<p>The repository includes two PDF guides. The site generator copies each guide into <code>assets/pdfs</code>. The Pages workflow uploads these files with the HTML site. Use the download links if your browser does not display a preview.</p>
 <h3>Meta Graph API setup and testing guide</h3>
 <p>This guide shows how to create and configure a Meta app, obtain a Page token, find the NovaByte Page ID, and test Page, post, comment, reply, create-reply, and delete requests in Graph API Explorer.</p>
-<p><a href="../docs/Meta%20Graph%20API%20(Setup%20and%20Testing%20Guide).pdf" download>Download the Meta setup PDF</a> · <a href="../docs/Meta%20Graph%20API%20(Setup%20and%20Testing%20Guide).docx" download>Download the Word file</a></p>
-<details class="pdf-preview"><summary>Preview the Meta setup PDF</summary><iframe title="Meta Graph API setup and testing guide PDF" loading="lazy" src="../docs/Meta%20Graph%20API%20(Setup%20and%20Testing%20Guide).pdf"></iframe></details>
+<p><a href="assets/pdfs/Meta%20Graph%20API%20(Setup%20and%20Testing%20Guide).pdf" download>Download the Meta setup PDF</a> · <a href="assets/pdfs/Meta%20Graph%20API%20(Setup%20and%20Testing%20Guide).docx" download>Download the Word file</a></p>
+<details class="pdf-preview"><summary>Preview the Meta setup PDF</summary><iframe title="Meta Graph API setup and testing guide PDF" loading="lazy" src="assets/pdfs/Meta%20Graph%20API%20(Setup%20and%20Testing%20Guide).pdf"></iframe></details>
 <h3>Facebook Comment Analyzer API guide</h3>
 <p>This guide covers local setup, environment settings, API routes, pagination, response examples, and the comment report.</p>
-<p><a href="../docs/Facebook%20Comment%20Analyzer%20API%20Guide.pdf" download>Download the API PDF</a> · <a href="../docs/Facebook%20Comment%20Analyzer%20API%20Guide.docx" download>Download the Word file</a></p>
-<details class="pdf-preview"><summary>Preview the API guide PDF</summary><iframe title="Facebook Comment Analyzer API guide PDF" loading="lazy" src="../docs/Facebook%20Comment%20Analyzer%20API%20Guide.pdf"></iframe></details>
+<p><a href="assets/pdfs/Facebook%20Comment%20Analyzer%20API%20Guide.pdf" download>Download the API PDF</a> · <a href="assets/pdfs/Facebook%20Comment%20Analyzer%20API%20Guide.docx" download>Download the Word file</a></p>
+<details class="pdf-preview"><summary>Preview the API guide PDF</summary><iframe title="Facebook Comment Analyzer API guide PDF" loading="lazy" src="assets/pdfs/Facebook%20Comment%20Analyzer%20API%20Guide.pdf"></iframe></details>
 <div class="warning"><p class="note-title">Check current behavior</p><p>The PDFs are reference material. The route and schema pages on this site describe the code that is currently in the repository. Meta permissions can change. Check Meta's current documentation before you create a production token.</p></div>
 <h2>Publish with GitHub Pages</h2>
 <p>The site is static HTML, CSS, JavaScript, and PDF files. It does not need a build service or server.</p>
 <ol class="steps">
- <li>Commit and push <code>backendmini/architecture-guide</code> and the linked <code>backendmini/docs</code> PDFs to GitHub.</li>
- <li>Open the repository Settings, then Pages.</li>
- <li>Select the branch that contains these files and set the publishing folder to the repository root.</li>
- <li>Save. GitHub Pages will publish the site under <code>/backendmini/architecture-guide/</code>.</li>
+ <li>Keep the workflow file in <code>.github/workflows</code>.</li>
+ <li>Set the workflow upload path to <code>backendmini/architecture-guide</code>.</li>
+ <li>Open the repository Settings, then Pages. Set the source to GitHub Actions.</li>
+ <li>Commit and push to <code>main</code>, or run the workflow manually.</li>
+ <li>The action uploads this folder as the Pages site root. Its <code>index.html</code> is the home page.</li>
 </ol>
-<p>Expected URL pattern: <code>https://MadhuryaPasan.github.io/Facebook-Comment-Analyzer/backendmini/architecture-guide/</code>. Replace the repository name or owner if they change.</p>
+<p>Site URL: <a href="https://madhuryapasan.github.io/Facebook-Comment-Analyzer/">https://madhuryapasan.github.io/Facebook-Comment-Analyzer/</a>.</p>
 <p>See GitHub's <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noreferrer">publishing source guide</a>.</p>
 <h2>Writing standard</h2>
 <p>This site uses ASD-STE100 Issue 9 as a writing guide. It has not had a formal STE dictionary review.</p>
@@ -927,6 +930,16 @@ def list_html(items: list[str]) -> str:
 
 def main() -> None:
     (SITE / "assets").mkdir(parents=True, exist_ok=True)
+    pdf_source = ROOT / "docs"
+    pdf_destination = SITE / "assets" / "pdfs"
+    pdf_destination.mkdir(parents=True, exist_ok=True)
+    for filename in (
+        "Meta Graph API (Setup and Testing Guide).pdf",
+        "Meta Graph API (Setup and Testing Guide).docx",
+        "Facebook Comment Analyzer API Guide.pdf",
+        "Facebook Comment Analyzer API Guide.docx",
+    ):
+        shutil.copy2(pdf_source / filename, pdf_destination / filename)
     pages = {
         "index": ("Backend Mini documentation", "A practical guide to the FastAPI service, Meta Graph API client, endpoints, and report.", "Project guide"),
         "audiences": ("For teams and stakeholders", "What the backend does, what the report counts, and what a caller should know.", "Start here"),

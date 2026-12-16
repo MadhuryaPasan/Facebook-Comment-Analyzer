@@ -4,7 +4,7 @@ This folder contains the static documentation site for Backend Mini.
 
 ## Open the site
 
-Open `index.html` in a browser. The PDF links point to `../docs`, so keep the `docs` folder in the repository.
+Open `index.html` in a browser. The site generator copies the PDF files into `assets/pdfs` so the Pages artifact contains the previews and downloads.
 
 ## Pages
 
@@ -30,8 +30,12 @@ Check the generated pages and links before you commit them. Update the site when
 
 ## GitHub Pages
 
-The repository root contains this site under `backendmini/architecture-guide`. If GitHub Pages publishes from the repository root, use this path after you enable Pages:
+The repository stores the site under `backendmini/architecture-guide`. The workflow uploads that folder as the artifact root. Set the Pages source to **GitHub Actions** and use this upload path in the workflow.
 
-`https://MadhuryaPasan.github.io/Facebook-Comment-Analyzer/backendmini/architecture-guide/`
+`backendmini/architecture-guide`
+
+The site URL is:
+
+`https://madhuryapasan.github.io/Facebook-Comment-Analyzer/`
 
 The site is static. It does not need a build service.

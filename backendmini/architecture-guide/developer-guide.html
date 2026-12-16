@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Add an endpoint, GraphClient method, setting, error, or model field.">
+  <title>Developer guide · Backend Mini docs</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
+</head>
+<body data-page="developer">
+  <a class="skip-link" href="#doc-content">Skip to content</a>
+  <div class="site-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark">BM</span><span><strong>Backend Mini</strong><small>Project docs</small></span></a>
+      <div class="search-wrap">
+        <label class="sr-only" for="docs-search">Search pages and routes</label>
+        <input id="docs-search" type="search" placeholder="Search docs..." autocomplete="off" aria-controls="search-results">
+        <kbd>Ctrl K</kbd>
+        <div id="search-results" class="search-results" role="listbox" hidden></div>
+      </div>
+      <nav class="side-nav" id="side-nav" aria-label="Documentation"><p class="nav-group">Start here</p><a class="nav-link" data-search="Overview project fastapi meta graph api ollama stakeholders" href="index.html">Overview</a><a class="nav-link" data-search="For teams and stakeholders non-technical users limits report meanings" href="for-teams.html">For teams and stakeholders</a><p class="nav-group">Use the API</p><a class="nav-link" data-search="Getting started python uv env token page id ollama run docs" href="getting-started.html">Getting started</a><a class="nav-link" data-search="API reference routes endpoints posts comments replies report pagination" href="api-reference.html">API reference</a><p class="nav-group">Understand the code</p><a class="nav-link" data-search="Architecture folders files functions connections flow middleware" href="architecture.html">Architecture</a><a class="nav-link" data-search="Graph API client GraphClient fields models pagination errors" href="graph-client.html">Graph API client</a><a class="nav-link" data-search="Comment report CommentReport TypeSafe Ollama DTO spam sentiment urgency issues" href="comment-report.html">Comment report</a><p class="nav-group">Build and maintain</p><a class="nav-link" data-search="Developer guide new endpoint function router service dto pydantic models" href="developer-guide.html" aria-current="page">Developer guide</a><a class="nav-link" data-search="Code review cors duplicated request collection page dependency response model" href="code-review.html">Code review</a><a class="nav-link" data-search="PDFs and publishing pdf preview github pages documentation standard" href="resources.html">PDFs and publishing</a></nav>
+      <div class="sidebar-foot"><span>backendmini</span><span>v0.1.0</span></div>
+    </aside>
+    <button class="nav-scrim" id="nav-scrim" aria-label="Close navigation" hidden></button>
+    <div class="content-shell">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="menu-button" aria-label="Open navigation" aria-expanded="false"><span class="menu-glyph"></span></button>
+        <div class="breadcrumbs"><a href="index.html">Docs</a><span>/</span><span>Build and maintain</span></div>
+        <div class="top-actions">
+          <a class="github-link" href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer" target="_blank" rel="noreferrer" aria-label="Open project on GitHub">GitHub ↗</a>
+          <label class="theme-control"><span class="sr-only">Color theme</span><select id="map-theme"><option value="light" selected>Light</option><option value="dark">Dark</option></select></label>
+        </div>
+      </header>
+      <div class="doc-layout">
+        <main class="doc-content" id="doc-content" tabindex="-1">
+          <p class="eyebrow">Build and maintain</p>
+          <h1>Developer guide</h1>
+          <p class="page-lead">Add an endpoint, GraphClient method, setting, error, or model field.</p>
+          
+<h2>Before you start</h2>
+<p>Keep each HTTP route in its feature module. Put Meta requests in GraphClient. Put request and response shapes in Pydantic models. Add a short route description so Swagger UI can explain the operation.</p>
+<h2>Add an endpoint</h2>
+<div class="sequence-wrap"><svg class="sequence-svg" viewBox="0 0 1280 550" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="new-endpoint-flow-title new-endpoint-flow-desc">
+<title id="new-endpoint-flow-title">Add a new endpoint request flow</title>
+<desc id="new-endpoint-flow-desc">A new endpoint is registered in a feature router, delegated to a module service, and uses GraphClient for Meta calls. Pydantic models define Graph data and API response shapes.</desc>
+<defs>
+<marker id="new-endpoint-flow-arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,7 3,0 6" fill="context-stroke"/></marker>
+</defs>
+<line x1="120.0" y1="66" x2="120.0" y2="526" class="seq-lifeline"/>
+<rect x="22.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="120.0" y="46" text-anchor="middle" class="seq-actor-name">API caller</text>
+<line x1="380.0" y1="66" x2="380.0" y2="526" class="seq-lifeline"/>
+<rect x="282.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="380.0" y="46" text-anchor="middle" class="seq-actor-name">module router</text>
+<line x1="640.0" y1="66" x2="640.0" y2="526" class="seq-lifeline"/>
+<rect x="542.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="640.0" y="46" text-anchor="middle" class="seq-actor-name">module service</text>
+<line x1="900.0" y1="66" x2="900.0" y2="526" class="seq-lifeline"/>
+<rect x="802.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="900.0" y="46" text-anchor="middle" class="seq-actor-name">GraphClient</text>
+<line x1="1160.0" y1="66" x2="1160.0" y2="526" class="seq-lifeline"/>
+<rect x="1062.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="1160.0" y="46" text-anchor="middle" class="seq-actor-name">Meta Graph API</text>
+<g class="seq-message request"><path d="M 120.0 110 H 380.0" marker-end="url(#new-endpoint-flow-arrow)"/><text x="250.0" y="103" text-anchor="middle" class="seq-message-label">HTTP request + validated inputs</text></g>
+<g class="seq-message request"><path d="M 380.0 158 H 640.0" marker-end="url(#new-endpoint-flow-arrow)"/><text x="510.0" y="151" text-anchor="middle" class="seq-message-label">call service method</text></g>
+<g class="seq-message request"><path d="M 640.0 206 H 900.0" marker-end="url(#new-endpoint-flow-arrow)"/><text x="770.0" y="199" text-anchor="middle" class="seq-message-label">call existing or new client method</text></g>
+<g class="seq-message request"><path d="M 900.0 254 H 1160.0" marker-end="url(#new-endpoint-flow-arrow)"/><text x="1030.0" y="247" text-anchor="middle" class="seq-message-label">_send_request(method, edge, params)</text></g>
+<g class="seq-message return"><path d="M 1160.0 302 H 900.0" marker-end="url(#new-endpoint-flow-arrow)"/><text x="1030.0" y="295" text-anchor="middle" class="seq-message-label">JSON response / Graph error</text></g>
+<g class="seq-message return"><path d="M 900.0 350 H 640.0" marker-end="url(#new-endpoint-flow-arrow)"/><text x="770.0" y="343" text-anchor="middle" class="seq-message-label">Pydantic model or page</text></g>
+<g class="seq-message return"><path d="M 640.0 398 H 380.0" marker-end="url(#new-endpoint-flow-arrow)"/><text x="510.0" y="391" text-anchor="middle" class="seq-message-label">response DTO</text></g>
+<g class="seq-message success"><path d="M 380.0 446 H 120.0" marker-end="url(#new-endpoint-flow-arrow)"/><text x="250.0" y="439" text-anchor="middle" class="seq-message-label">HTTP response</text></g>
+</svg></div>
+<ol class="steps">
+ <li>Add or update the GraphClient method in <code>libs/meta_graph_client/client.py</code>.</li>
+ <li>Add a model in <code>libs/meta_graph_client/models.py</code> if Meta returns a new shape or field.</li>
+ <li>Add a service function in the feature module.</li>
+ <li>Add the router function with path, query, or body validation and a response_model.</li>
+ <li>Register the router in <code>app/api/v1/router.py</code> if this is a new module.</li>
+ <li>Add an OpenAPI tag and clear parameter descriptions.</li>
+ <li>Add the route to this site's API reference and flow diagrams.</li>
+</ol>
+<h3>Small example</h3>
+<pre data-lang="python"><code># libs/meta_graph_client/client.py
+def get_example(self, object_id: str) -&gt; FBExample:
+    payload = self._send_request(&quot;GET&quot;, object_id, {&quot;fields&quot;: &quot;id,name&quot;})
+    return self._to_model(FBExample, payload)
+
+# app/modules/examples/service.py
+class ExampleService:
+    @staticmethod
+    def get_example(client: GraphClient, object_id: str) -&gt; FBExample:
+        return client.get_example(object_id)
+
+# app/modules/examples/router.py
+@router.get(&quot;/{object_id}&quot;, response_model=ExampleResponseDTO)
+def get_example(object_id: str, client: GraphClientDependency):
+    return ExampleResponseDTO(data=ExampleService.get_example(client, object_id))</code></pre>
+<h2 id="change-fields">Change post or comment fields</h2>
+<p>For a Meta field, update both the requested field list and the Pydantic model when the output needs that value.</p>
+<ol class="steps">
+ <li>Add the field to <code>POST_FIELDS</code> or <code>COMMENT_FIELDS</code> in <code>libs/meta_graph_client/client.py</code>.</li>
+ <li>Add the matching typed field to <code>FBPost</code> or <code>FBComment</code> in <code>libs/meta_graph_client/models.py</code>.</li>
+ <li>For nested data, add a Pydantic model for the nested object and use it as a model field.</li>
+ <li>If the endpoint wraps the model, check its response DTO in <code>app/modules/posts/models/schemas.py</code> or <code>app/modules/comments/models/schemas.py</code>.</li>
+ <li>Update the API docs and examples.</li>
+</ol>
+<p><code>FBModel</code> uses <code>extra="ignore"</code>. Meta fields that are not declared on the model are discarded after validation.</p>
+<h3>Example: add a post field</h3>
+<pre data-lang="python"><code># libs/meta_graph_client/client.py
+POST_FIELDS = [
+    # existing fields ...
+    &quot;full_picture&quot;,
+    &quot;attachments{url,media,media_type}&quot;,
+]
+
+# libs/meta_graph_client/models.py
+class FBPost(FBModel):
+    full_picture: str | None = None
+    attachments: FBAttachmentsEdge | None = None</code></pre>
+<h2>Configure a query parameter</h2>
+<p>Add a typed parameter to the route. Use <code>Query()</code> to set allowed values, defaults, and text for Swagger UI. Pass the value through the service to GraphClient.</p>
+<pre data-lang="python"><code>pagination_size: Annotated[
+    int,
+    Query(ge=1, le=100, description=&quot;Requested posts per Meta page.&quot;),
+] = 25</code></pre>
+<h2>Configure errors</h2>
+<p>Raise a specific library error when a request or response fails. Register a handler in <code>app/core/exception_handlers.py</code> if the new error needs its own status or code. For app-level errors, raise <code>AppException</code>.</p>
+<p>Keep error messages useful, but do not put access tokens or private customer content in them.</p>
+<h2>Configuration</h2>
+<p>Add environment variables to <code>.env.example</code>. Read them in <code>app/core/config.py</code>. Pass them from the app or service to the object that uses them. Do not commit real values in <code>.env</code>.</p>
+<h2>Keep this site current</h2>
+<p>When a route or model changes, update the matching page in <code>architecture-guide</code>. Update the endpoint graph if the call path changes. Keep the linked PDF guidance separate from current API behavior.</p>
+
+          <footer class="page-footer"><p>Written with ASD-STE100 Issue 9 as a guide. This site has not had a formal STE dictionary review.</p><a href="https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf" target="_blank" rel="noreferrer">ASD-STE100 Issue 9 ↗</a></footer>
+        </main>
+        <aside class="toc" aria-label="On this page"><p>On this page</p><nav id="page-toc"></nav></aside>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Understand GraphClient requests, fields, Pydantic models, pagination, and errors.">
+  <title>Meta Graph API client · Backend Mini docs</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
+</head>
+<body data-page="graph-client">
+  <a class="skip-link" href="#doc-content">Skip to content</a>
+  <div class="site-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark">BM</span><span><strong>Backend Mini</strong><small>Project docs</small></span></a>
+      <div class="search-wrap">
+        <label class="sr-only" for="docs-search">Search pages and routes</label>
+        <input id="docs-search" type="search" placeholder="Search docs..." autocomplete="off" aria-controls="search-results">
+        <kbd>Ctrl K</kbd>
+        <div id="search-results" class="search-results" role="listbox" hidden></div>
+      </div>
+      <nav class="side-nav" id="side-nav" aria-label="Documentation"><p class="nav-group">Start here</p><a class="nav-link" data-search="Overview project fastapi meta graph api ollama stakeholders" href="index.html">Overview</a><a class="nav-link" data-search="For teams and stakeholders non-technical users limits report meanings" href="for-teams.html">For teams and stakeholders</a><p class="nav-group">Use the API</p><a class="nav-link" data-search="Getting started python uv env token page id ollama run docs" href="getting-started.html">Getting started</a><a class="nav-link" data-search="API reference routes endpoints posts comments replies report pagination" href="api-reference.html">API reference</a><p class="nav-group">Understand the code</p><a class="nav-link" data-search="Architecture folders files functions connections flow middleware" href="architecture.html">Architecture</a><a class="nav-link" data-search="Graph API client GraphClient fields models pagination errors" href="graph-client.html" aria-current="page">Graph API client</a><a class="nav-link" data-search="Comment report CommentReport TypeSafe Ollama DTO spam sentiment urgency issues" href="comment-report.html">Comment report</a><p class="nav-group">Build and maintain</p><a class="nav-link" data-search="Developer guide new endpoint function router service dto pydantic models" href="developer-guide.html">Developer guide</a><a class="nav-link" data-search="Code review cors duplicated request collection page dependency response model" href="code-review.html">Code review</a><a class="nav-link" data-search="PDFs and publishing pdf preview github pages documentation standard" href="resources.html">PDFs and publishing</a></nav>
+      <div class="sidebar-foot"><span>backendmini</span><span>v0.1.0</span></div>
+    </aside>
+    <button class="nav-scrim" id="nav-scrim" aria-label="Close navigation" hidden></button>
+    <div class="content-shell">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="menu-button" aria-label="Open navigation" aria-expanded="false"><span class="menu-glyph"></span></button>
+        <div class="breadcrumbs"><a href="index.html">Docs</a><span>/</span><span>Understand the code</span></div>
+        <div class="top-actions">
+          <a class="github-link" href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer" target="_blank" rel="noreferrer" aria-label="Open project on GitHub">GitHub ↗</a>
+          <label class="theme-control"><span class="sr-only">Color theme</span><select id="map-theme"><option value="light" selected>Light</option><option value="dark">Dark</option></select></label>
+        </div>
+      </header>
+      <div class="doc-layout">
+        <main class="doc-content" id="doc-content" tabindex="-1">
+          <p class="eyebrow">Understand the code</p>
+          <h1>Meta Graph API client</h1>
+          <p class="page-lead">Understand GraphClient requests, fields, Pydantic models, pagination, and errors.</p>
+          
+<h2>What GraphClient does</h2>
+<p><code>GraphClient</code> is the Meta HTTP client. It adds the Page token, sends requests, checks Graph errors, follows paging links, and creates typed Pydantic models.</p>
+<h2>Creation and startup check</h2>
+<p>The lifespan in <code>app/main.py</code> creates one client. The client opens a <code>requests.Session</code> and calls <code>validate_inputs()</code>. It checks the token against <code>GET /me?fields=id,name</code>.</p>
+<pre data-lang="python"><code>with GraphClient(
+    token=PAGE_ACCESS_TOKEN,
+    page_id=PAGE_ID,
+    base_url=&quot;https://graph.facebook.com/v27.0&quot;,
+    pagination_size=25,
+) as client:
+    page = client.get_all_posts(pagination_size=25)
+    next_page = client.get_all_posts(
+        pagination_size=25,
+        after=page.next_cursor,
+    )</code></pre>
+<p>The constructor validates <code>pagination_size</code> from 1 to 1,000. A context manager closes the session when the work is complete.</p>
+<h2>Public methods</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Method</th><th scope="col">Graph request or result</th></tr></thead><tbody><tr><td>get_page_info()</td><td>GET /{page_id}. Returns FBPage.</td></tr><tr><td>get_all_posts()</td><td>GET /{page_id}/posts. Returns one page or follows all pages.</td></tr><tr><td>get_post_details(post_id)</td><td>GET /{post_id}. Returns FBPost.</td></tr><tr><td>get_comments_page(post_id)</td><td>GET /{post_id}/comments. Returns a FBCommentPage.</td></tr><tr><td>get_comments(post_id)</td><td>Yields comments from /{post_id}/comments. Can request top-level only or a flat stream.</td></tr><tr><td>get_replies_page(comment_id)</td><td>GET /{comment_id}/comments. Returns a FBCommentPage.</td></tr><tr><td>get_replies(comment_id)</td><td>Yields replies to one comment.</td></tr><tr><td>get_comment_details(comment_id)</td><td>GET /{comment_id}. Returns FBComment.</td></tr><tr><td>get_comment_threads(post_id)</td><td>Reads comments and builds nested reply trees.</td></tr><tr><td>create_reply(comment_id, message)</td><td>POST /{comment_id}/comments.</td></tr><tr><td>delete_comment(comment_id)</td><td>DELETE /{comment_id}.</td></tr></tbody></table></div>
+<h2 id="pagination">Pagination</h2>
+<h3>One page</h3>
+<p><code>_request_collection_page()</code> sends one request. It can add an <code>after</code> cursor. It returns items, has_more, and next_cursor.</p>
+<h3>All pages</h3>
+<p><code>_paginate()</code> reads Meta's <code>paging.next</code> URL until no next URL remains. It stops when it reaches max_results, if set.</p>
+<p><code>get_all_posts()</code> uses _request_collection_page() for load-more mode. It uses _paginate() when get_all=True. In that mode, after is ignored. pagination_size still controls each Meta request.</p>
+<p>Comment and reply page methods use the same two modes. The comment-threads route always follows Meta pages. It uses max_threads to cap top-level comments when requested.</p>
+<h3>Safety check for next links</h3>
+<p><code>_validate_pagination_url()</code> checks that a paging URL starts with the configured Graph API base URL before the client requests it.</p>
+<h2>Request and response handling</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Function</th><th scope="col">Role</th></tr></thead><tbody><tr><td>_collection_params()</td><td>Adds the fields and the configured or requested page size.</td></tr><tr><td>_build_fields()</td><td>Adds required fields such as id and created_time.</td></tr><tr><td>_send_request()</td><td>Adds the Page access token and calls _request_url().</td></tr><tr><td>_request_url()</td><td>Uses requests.Session and applies the timeout.</td></tr><tr><td>_raise_for_graph_error()</td><td>Parses the JSON response and raises a typed error for Meta failures.</td></tr><tr><td>_to_model()</td><td>Validates Graph JSON with a Pydantic model.</td></tr><tr><td>_to_utc_datetime() / _to_until_bound()</td><td>Converts date filters to UTC timestamps. A date-only until includes the full day.</td></tr></tbody></table></div>
+<h2>Fields requested from Meta</h2>
+<p>GraphClient keeps field lists beside the API methods. Add a Graph field there and add a typed model field when you need the value in the response.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Field list</th><th scope="col">Current contents</th></tr></thead><tbody><tr><td>POST_FIELDS</td><td>id, message, story, permalink_url, created_time, admin_creator, full_picture, shares, is_hidden, attachments, comment summary, and reaction summaries.</td></tr><tr><td>COMMENT_FIELDS</td><td>id, message, created_time, attachment, from, parent, like_count, comment_count, permalink_url, is_hidden, and reaction summaries.</td></tr><tr><td>PAGE_FIELDS</td><td>id, name, about, category, fan_count, followers_count, and link.</td></tr></tbody></table></div>
+<h3>Post field list</h3>
+<pre data-lang="python"><code>POST_FIELDS = [
+    &quot;id&quot;, &quot;message&quot;, &quot;story&quot;, &quot;permalink_url&quot;, &quot;created_time&quot;,
+    &quot;admin_creator&quot;, &quot;full_picture&quot;, &quot;shares&quot;, &quot;is_hidden&quot;,
+    &quot;attachments{url,media,media_type}&quot;,
+    &quot;comments.limit(0).summary(true)&quot;,
+    &quot;reactions.type(LIKE).limit(0).summary(true).as(like)&quot;,
+    &quot;reactions.type(LOVE).limit(0).summary(true).as(love)&quot;,
+    &quot;reactions.type(CARE).limit(0).summary(true).as(care)&quot;,
+    &quot;reactions.type(HAHA).limit(0).summary(true).as(haha)&quot;,
+    &quot;reactions.type(WOW).limit(0).summary(true).as(wow)&quot;,
+    &quot;reactions.type(SAD).limit(0).summary(true).as(sad)&quot;,
+    &quot;reactions.type(ANGRY).limit(0).summary(true).as(angry)&quot;,
+]</code></pre>
+<h3>Comment field list</h3>
+<pre data-lang="python"><code>COMMENT_FIELDS = [
+    &quot;id&quot;, &quot;message&quot;, &quot;created_time&quot;, &quot;attachment&quot;, &quot;from&quot;, &quot;parent{id}&quot;,
+    &quot;like_count&quot;, &quot;comment_count&quot;, &quot;permalink_url&quot;, &quot;is_hidden&quot;,
+    &quot;reactions.type(LIKE).limit(0).summary(true).as(like)&quot;,
+    &quot;reactions.type(LOVE).limit(0).summary(true).as(love)&quot;,
+    &quot;reactions.type(CARE).limit(0).summary(true).as(care)&quot;,
+    &quot;reactions.type(HAHA).limit(0).summary(true).as(haha)&quot;,
+    &quot;reactions.type(WOW).limit(0).summary(true).as(wow)&quot;,
+    &quot;reactions.type(SAD).limit(0).summary(true).as(sad)&quot;,
+    &quot;reactions.type(ANGRY).limit(0).summary(true).as(angry)&quot;,
+]</code></pre>
+<h2>Models</h2>
+<p><code>FBModel</code> ignores unknown Graph fields, allows field aliases, and is frozen. A field that is not declared in a model is not kept.</p>
+<p><code>FBPost</code>, <code>FBComment</code>, and <code>FBPage</code> are in <code>libs/meta_graph_client/models.py</code>. Page envelopes are <code>FBPostPage</code> and <code>FBCommentPage</code>.</p>
+<p>Use the same FBComment model for comments and replies. Replies can have a parent, a reaction count group, an attachment, and nested replies.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Meta response field</th><th scope="col">Pydantic field or property</th><th scope="col">Output shape</th></tr></thead><tbody><tr><td>admin_creator</td><td>FBPost.admin_creator</td><td>Nested FBProfile with id and name. Current output does not create separate admin_creator_id or admin_creator_name properties.</td></tr><tr><td>attachments{url,media,media_type}</td><td>FBPost.attachments</td><td>FBAttachmentsEdge.data contains FBAttachment items. Each item can include url, media_type, media.image.src, and media.source.</td></tr><tr><td>reactions...as(like/love/...)</td><td>FBPost.reactions and FBComment.reactions</td><td>Typed count fields read summary.total_count. The model stores a count for like, love, care, haha, wow, sad, and angry.</td></tr><tr><td>from</td><td>FBComment.author</td><td>Field alias maps Meta's from object to author.</td></tr><tr><td>attachment</td><td>FBComment.attachment</td><td>Nested comment attachment with media, target, title, type, and URL.</td></tr><tr><td>comments.limit(0).summary(true)</td><td>FBPost.comments.summary.total_count</td><td>The post comment_count property reads the summary count.</td></tr><tr><td>shares</td><td>FBPost.shares.count</td><td>The post share_count property reads the count.</td></tr></tbody></table></div>
+<h2>Errors</h2>
+<p>GraphClient errors use <code>GraphClientError</code> as the base class. Its subclasses identify input, network, response, token, permission, rate-limit, and Graph API errors.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Exception</th><th scope="col">Handler result</th></tr></thead><tbody><tr><td>ConfigurationError / InvalidRequestError</td><td>400 META_BAD_REQUEST</td></tr><tr><td>InvalidAccessToken / ExpiredAccessToken</td><td>401 META_TOKEN_INVALID / META_TOKEN_EXPIRED</td></tr><tr><td>PermissionDeniedError / InvalidPageIDError</td><td>403 META_PERMISSION_DENIED</td></tr><tr><td>RateLimitError</td><td>429 META_RATE_LIMIT</td></tr><tr><td>NetworkError</td><td>504 META_NETWORK_ERROR</td></tr><tr><td>InvalidResponse</td><td>502 META_INVALID_RESPONSE</td></tr><tr><td>FacebookAPIError</td><td>META_API_ERROR, with Meta error fields when available</td></tr></tbody></table></div>
+<p>See <a href="developer-guide.html">Developer guide</a> to add a Graph method and its Pydantic model.</p>
+
+          <footer class="page-footer"><p>Written with ASD-STE100 Issue 9 as a guide. This site has not had a formal STE dictionary review.</p><a href="https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf" target="_blank" rel="noreferrer">ASD-STE100 Issue 9 ↗</a></footer>
+        </main>
+        <aside class="toc" aria-label="On this page"><p>On this page</p><nav id="page-toc"></nav></aside>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Current routes, parameters, examples, response models, errors, and call flows.">
+  <title>API reference · Backend Mini docs</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
+</head>
+<body data-page="api">
+  <a class="skip-link" href="#doc-content">Skip to content</a>
+  <div class="site-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark">BM</span><span><strong>Backend Mini</strong><small>Project docs</small></span></a>
+      <div class="search-wrap">
+        <label class="sr-only" for="docs-search">Search pages and routes</label>
+        <input id="docs-search" type="search" placeholder="Search docs..." autocomplete="off" aria-controls="search-results">
+        <kbd>Ctrl K</kbd>
+        <div id="search-results" class="search-results" role="listbox" hidden></div>
+      </div>
+      <nav class="side-nav" id="side-nav" aria-label="Documentation"><p class="nav-group">Start here</p><a class="nav-link" data-search="Overview project fastapi meta graph api ollama stakeholders" href="index.html">Overview</a><a class="nav-link" data-search="For teams and stakeholders non-technical users limits report meanings" href="for-teams.html">For teams and stakeholders</a><p class="nav-group">Use the API</p><a class="nav-link" data-search="Getting started python uv env token page id ollama run docs" href="getting-started.html">Getting started</a><a class="nav-link" data-search="API reference routes endpoints posts comments replies report pagination" href="api-reference.html" aria-current="page">API reference</a><p class="nav-group">Understand the code</p><a class="nav-link" data-search="Architecture folders files functions connections flow middleware" href="architecture.html">Architecture</a><a class="nav-link" data-search="Graph API client GraphClient fields models pagination errors" href="graph-client.html">Graph API client</a><a class="nav-link" data-search="Comment report CommentReport TypeSafe Ollama DTO spam sentiment urgency issues" href="comment-report.html">Comment report</a><p class="nav-group">Build and maintain</p><a class="nav-link" data-search="Developer guide new endpoint function router service dto pydantic models" href="developer-guide.html">Developer guide</a><a class="nav-link" data-search="Code review cors duplicated request collection page dependency response model" href="code-review.html">Code review</a><a class="nav-link" data-search="PDFs and publishing pdf preview github pages documentation standard" href="resources.html">PDFs and publishing</a></nav>
+      <div class="sidebar-foot"><span>backendmini</span><span>v0.1.0</span></div>
+    </aside>
+    <button class="nav-scrim" id="nav-scrim" aria-label="Close navigation" hidden></button>
+    <div class="content-shell">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="menu-button" aria-label="Open navigation" aria-expanded="false"><span class="menu-glyph"></span></button>
+        <div class="breadcrumbs"><a href="index.html">Docs</a><span>/</span><span>Use the API</span></div>
+        <div class="top-actions">
+          <a class="github-link" href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer" target="_blank" rel="noreferrer" aria-label="Open project on GitHub">GitHub ↗</a>
+          <label class="theme-control"><span class="sr-only">Color theme</span><select id="map-theme"><option value="light" selected>Light</option><option value="dark">Dark</option></select></label>
+        </div>
+      </header>
+      <div class="doc-layout">
+        <main class="doc-content" id="doc-content" tabindex="-1">
+          <p class="eyebrow">Use the API</p>
+          <h1>API reference</h1>
+          <p class="page-lead">Current routes, parameters, examples, response models, errors, and call flows.</p>
+          
+<p>The route list below matches the current FastAPI routers. Use a full post ID or comment ID from Meta.</p>
+<label class="sr-only" for="route-filter">Filter endpoints</label><input id="route-filter" class="route-filter" type="search" placeholder="Filter endpoints by path or name">
+<p id="route-empty" class="empty-search" hidden>No matching endpoints.</p>
+<nav class="route-jump" aria-label="Endpoint index"><a data-search="Health check /health" href="#health"><span class="method get">GET</span>Health check<code>/health</code></a><a data-search="Readiness check /ready" href="#ready"><span class="method get">GET</span>Readiness check<code>/ready</code></a><a data-search="Get Page posts /api/v1/posts" href="#get-posts"><span class="method get">GET</span>Get Page posts<code>/api/v1/posts</code></a><a data-search="Get Page information /api/v1/posts/page" href="#get-page"><span class="method get">GET</span>Get Page information<code>/api/v1/posts/page</code></a><a data-search="Get one post /api/v1/posts/{post_id}" href="#get-post"><span class="method get">GET</span>Get one post<code>/api/v1/posts/{post_id}</code></a><a data-search="Get post comments /api/v1/posts/{post_id}/comments/page" href="#get-comments-page"><span class="method get">GET</span>Get post comments<code>/api/v1/posts/{post_id}/comments/page</code></a><a data-search="Get comment threads /api/v1/posts/{post_id}/comment-threads" href="#comment-threads"><span class="method get">GET</span>Get comment threads<code>/api/v1/posts/{post_id}/comment-threads</code></a><a data-search="Get replies to a comment /api/v1/comments/{comment_id}/replies/page" href="#get-replies-page"><span class="method get">GET</span>Get replies to a comment<code>/api/v1/comments/{comment_id}/replies/page</code></a><a data-search="Get one comment /api/v1/comments/{comment_id}" href="#get-comment"><span class="method get">GET</span>Get one comment<code>/api/v1/comments/{comment_id}</code></a><a data-search="Create a reply /api/v1/comments/{comment_id}/replies" href="#create-reply"><span class="method post">POST</span>Create a reply<code>/api/v1/comments/{comment_id}/replies</code></a><a data-search="Delete a comment or reply /api/v1/comments/{comment_id}" href="#delete-comment"><span class="method delete">DELETE</span>Delete a comment or reply<code>/api/v1/comments/{comment_id}</code></a><a data-search="Create a comment report /api/v1/reports/posts/{post_id}/commentreport" href="#comment-report"><span class="method get">GET</span>Create a comment report<code>/api/v1/reports/posts/{post_id}/commentreport</code></a></nav>
+<h2>Health and status</h2>
+<section class="api-entry" id="health" data-search="Health check /health ">
+  <h2>Health check</h2><p><span class="method get">GET</span><code class="route-path">/health</code></p><p>Checks that the FastAPI process is running. This route does not call Meta.</p>
+  <h3>Request parameters</h3><p class="muted">This route has no query parameters or request body.</p>
+  
+  <h3>Request examples</h3><h4>Check process health</h4><pre data-lang="http"><code>GET /health</code></pre>
+  <h3>Call flow</h3><div class="sequence-wrap"><svg class="sequence-svg" viewBox="0 0 1280 358" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="get-health-title get-health-desc">
+<title id="get-health-title">Health check request flow</title>
+<desc id="get-health-desc">Returns whether the FastAPI process is running. It does not call Meta.</desc>
+<defs>
+<marker id="get-health-arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,7 3,0 6" fill="context-stroke"/></marker>
+</defs>
+<line x1="120.0" y1="66" x2="120.0" y2="334" class="seq-lifeline"/>
+<rect x="22.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="120.0" y="46" text-anchor="middle" class="seq-actor-name">API caller</text>
+<line x1="640.0" y1="66" x2="640.0" y2="334" class="seq-lifeline"/>
+<rect x="542.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="640.0" y="46" text-anchor="middle" class="seq-actor-name">FastAPI app</text>
+<line x1="1160.0" y1="66" x2="1160.0" y2="334" class="seq-lifeline"/>
+<rect x="1062.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="1160.0" y="46" text-anchor="middle" class="seq-actor-name">health()</text>
+<g class="seq-message request"><path d="M 120.0 110 H 640.0" marker-end="url(#get-health-arrow)"/><text x="380.0" y="103" text-anchor="middle" class="seq-message-label">GET /health</text></g>
+<g class="seq-message request"><path d="M 640.0 158 H 1160.0" marker-end="url(#get-health-arrow)"/><text x="900.0" y="151" text-anchor="middle" class="seq-message-label">route dispatch</text></g>
+<g class="seq-message return"><path d="M 1160.0 206 H 640.0" marker-end="url(#get-health-arrow)"/><text x="900.0" y="199" text-anchor="middle" class="seq-message-label">{&quot;status&quot;:&quot;ok&quot;}</text></g>
+<g class="seq-message success"><path d="M 640.0 254 H 120.0" marker-end="url(#get-health-arrow)"/><text x="380.0" y="247" text-anchor="middle" class="seq-message-label">200 JSON</text></g>
+</svg></div>
+  <h3>Response and notes</h3><p>A small JSON object: { &quot;status&quot;: &quot;ok&quot; }.</p><ul><li>The route is defined in app/main.py.</li><li>No GraphClient dependency is used.</li></ul><p class="source-links">Source: <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/app/main.py" target="_blank" rel="noreferrer">backendmini/app/main.py</a></p>
+</section><section class="api-entry" id="ready" data-search="Readiness check /ready ">
+  <h2>Readiness check</h2><p><span class="method get">GET</span><code class="route-path">/ready</code></p><p>Checks that the app has a configured Meta GraphClient.</p>
+  <h3>Request parameters</h3><p class="muted">This route has no query parameters or request body.</p>
+  
+  <h3>Request examples</h3><h4>Check Meta client readiness</h4><pre data-lang="http"><code>GET /ready</code></pre>
+  <h3>Call flow</h3><div class="sequence-wrap"><svg class="sequence-svg" viewBox="0 0 1280 406" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="get-ready-title get-ready-desc">
+<title id="get-ready-title">Readiness check request flow</title>
+<desc id="get-ready-desc">Checks whether the Meta GraphClient was created during app startup.</desc>
+<defs>
+<marker id="get-ready-arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,7 3,0 6" fill="context-stroke"/></marker>
+</defs>
+<line x1="120.0" y1="66" x2="120.0" y2="382" class="seq-lifeline"/>
+<rect x="22.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="120.0" y="46" text-anchor="middle" class="seq-actor-name">API caller</text>
+<line x1="466.6666666666667" y1="66" x2="466.6666666666667" y2="382" class="seq-lifeline"/>
+<rect x="368.6666666666667" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="466.6666666666667" y="46" text-anchor="middle" class="seq-actor-name">FastAPI app</text>
+<line x1="813.3333333333334" y1="66" x2="813.3333333333334" y2="382" class="seq-lifeline"/>
+<rect x="715.3333333333334" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="813.3333333333334" y="46" text-anchor="middle" class="seq-actor-name">ready()</text>
+<line x1="1160.0" y1="66" x2="1160.0" y2="382" class="seq-lifeline"/>
+<rect x="1062.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="1160.0" y="46" text-anchor="middle" class="seq-actor-name">lifespan state</text>
+<g class="seq-message request"><path d="M 120.0 110 H 466.6666666666667" marker-end="url(#get-ready-arrow)"/><text x="293.33333333333337" y="103" text-anchor="middle" class="seq-message-label">GET /ready</text></g>
+<g class="seq-message request"><path d="M 466.6666666666667 158 H 813.3333333333334" marker-end="url(#get-ready-arrow)"/><text x="640.0" y="151" text-anchor="middle" class="seq-message-label">route dispatch</text></g>
+<g class="seq-message request"><path d="M 813.3333333333334 206 H 1160.0" marker-end="url(#get-ready-arrow)"/><text x="986.6666666666667" y="199" text-anchor="middle" class="seq-message-label">check app.state.graph_client</text></g>
+<g class="seq-message return"><path d="M 1160.0 254 H 813.3333333333334" marker-end="url(#get-ready-arrow)"/><text x="986.6666666666667" y="247" text-anchor="middle" class="seq-message-label">GraphClient ready / saved error / missing</text></g>
+<g class="seq-message success"><path d="M 813.3333333333334 302 H 120.0" marker-end="url(#get-ready-arrow)"/><text x="466.6666666666667" y="295" text-anchor="middle" class="seq-message-label">200 ready or error response</text></g>
+</svg></div>
+  <h3>Response and notes</h3><p>Returns { &quot;status&quot;: &quot;ready&quot; } when the client is ready.</p><ul><li>If Page credentials are missing, the route returns 503 META_NOT_CONFIGURED.</li><li>If startup stored a GraphClient error, this route raises it through the shared handler.</li></ul><p class="source-links">Source: <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/app/main.py" target="_blank" rel="noreferrer">backendmini/app/main.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/app/core/exception_handlers.py" target="_blank" rel="noreferrer">backendmini/app/core/exception_handlers.py</a></p>
+</section>
+<h2>Posts</h2>
+<section class="api-entry" id="get-posts" data-search="Get Page posts /api/v1/posts since until pagination_size after get_all max_results">
+  <h2>Get Page posts</h2><p><span class="method get">GET</span><code class="route-path">/api/v1/posts</code></p><p>Gets one Meta page of posts by default. Set get_all=true to follow Meta paging.next links.</p>
+  <h3>Request parameters</h3><div class="table-wrap"><table><thead><tr><th scope="col">Parameter</th><th scope="col">Allowed value and default</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>since</td><td>Date or omit</td><td>Include posts created on or after this UTC date. Format: YYYY-MM-DD.</td></tr><tr><td>until</td><td>Date or omit</td><td>Include posts created on or before this UTC date. A date-only value includes the full UTC day.</td></tr><tr><td>pagination_size</td><td>1 to 100; default 25</td><td>Number of posts requested per Meta page. It is not the total result limit.</td></tr><tr><td>after</td><td>Cursor or omit</td><td>Pass next_cursor from the previous response to load the next page.</td></tr><tr><td>get_all</td><td>true or false; default false</td><td>Follow Meta's next links when true. after is ignored in this mode.</td></tr><tr><td>max_results</td><td>1 to 10,000 or omit</td><td>Optional total cap. Use only with get_all=true. Zero is invalid.</td></tr></tbody></table></div>
+  
+  <h3>Request examples</h3><h4>Get one page of 25 posts</h4><pre data-lang="http"><code>GET /api/v1/posts?pagination_size=25</code></pre><h4>Load the next page</h4><pre data-lang="http"><code>GET /api/v1/posts?pagination_size=25&amp;after={next_cursor}</code></pre><h4>Get all posts</h4><pre data-lang="http"><code>GET /api/v1/posts?get_all=true&amp;pagination_size=25</code></pre><h4>Get all posts with a total cap</h4><pre data-lang="http"><code>GET /api/v1/posts?get_all=true&amp;pagination_size=25&amp;max_results=500</code></pre><h4>Get posts in a date range</h4><pre data-lang="http"><code>GET /api/v1/posts?since=2026-12-01&amp;until=2026-12-11&amp;get_all=true&amp;max_results=500</code></pre><h4>Get one UTC day</h4><pre data-lang="http"><code>GET /api/v1/posts?since=2026-12-11&amp;until=2026-12-11&amp;get_all=true</code></pre>
+  <h3>Call flow</h3><div class="sequence-wrap"><svg class="sequence-svg" viewBox="0 0 1280 550" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="get-posts-title get-posts-desc">
+<title id="get-posts-title">Get Page posts request flow</title>
+<desc id="get-posts-desc">Loads one Meta page by default. With get_all=true, the client follows Meta paging.next links.</desc>
+<defs>
+<marker id="get-posts-arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,7 3,0 6" fill="context-stroke"/></marker>
+</defs>
+<line x1="120.0" y1="66" x2="120.0" y2="526" class="seq-lifeline"/>
+<rect x="22.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="120.0" y="46" text-anchor="middle" class="seq-actor-name">API caller</text>
+<line x1="380.0" y1="66" x2="380.0" y2="526" class="seq-lifeline"/>
+<rect x="282.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="380.0" y="46" text-anchor="middle" class="seq-actor-name">posts router</text>
+<line x1="640.0" y1="66" x2="640.0" y2="526" class="seq-lifeline"/>
+<rect x="542.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="640.0" y="46" text-anchor="middle" class="seq-actor-name">PostService</text>
+<line x1="900.0" y1="66" x2="900.0" y2="526" class="seq-lifeline"/>
+<rect x="802.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="900.0" y="46" text-anchor="middle" class="seq-actor-name">GraphClient</text>
+<line x1="1160.0" y1="66" x2="1160.0" y2="526" class="seq-lifeline"/>
+<rect x="1062.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="1160.0" y="46" text-anchor="middle" class="seq-actor-name">Meta Graph API</text>
+<g class="seq-message request"><path d="M 120.0 110 H 380.0" marker-end="url(#get-posts-arrow)"/><text x="250.0" y="103" text-anchor="middle" class="seq-message-label">GET /api/v1/posts + query</text></g>
+<g class="seq-message request"><path d="M 380.0 158 H 640.0" marker-end="url(#get-posts-arrow)"/><text x="510.0" y="151" text-anchor="middle" class="seq-message-label">PostService.get_all_posts(...)</text></g>
+<g class="seq-message request"><path d="M 640.0 206 H 900.0" marker-end="url(#get-posts-arrow)"/><text x="770.0" y="199" text-anchor="middle" class="seq-message-label">GraphClient.get_all_posts(...)</text></g>
+<g class="seq-message request"><path d="M 900.0 254 H 1160.0" marker-end="url(#get-posts-arrow)"/><text x="1030.0" y="247" text-anchor="middle" class="seq-message-label">GET /{page_id}/posts</text></g>
+<g class="seq-message return"><path d="M 1160.0 302 H 900.0" marker-end="url(#get-posts-arrow)"/><text x="1030.0" y="295" text-anchor="middle" class="seq-message-label">data + paging cursors / next</text></g>
+<g class="seq-message return"><path d="M 900.0 350 H 640.0" marker-end="url(#get-posts-arrow)"/><text x="770.0" y="343" text-anchor="middle" class="seq-message-label">FBPostPage</text></g>
+<g class="seq-message return"><path d="M 640.0 398 H 380.0" marker-end="url(#get-posts-arrow)"/><text x="510.0" y="391" text-anchor="middle" class="seq-message-label">PostPageResponseDTO</text></g>
+<g class="seq-message success"><path d="M 380.0 446 H 120.0" marker-end="url(#get-posts-arrow)"/><text x="250.0" y="439" text-anchor="middle" class="seq-message-label">200 JSON</text></g>
+</svg></div>
+  <h3>Response and notes</h3><p>PostPageResponseDTO. It contains data, count, has_more, and next_cursor.</p><ul><li>When get_all=true, pagination_size still controls each Meta request. It does not set the total count.</li><li>When max_results is omitted, the client follows pages until Meta has no next link.</li><li>Use the same filters with after. A cursor belongs to the query that returned it.</li></ul><p class="source-links">Source: <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/app/modules/posts/router.py" target="_blank" rel="noreferrer">backendmini/app/modules/posts/router.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/app/modules/posts/service.py" target="_blank" rel="noreferrer">backendmini/app/modules/posts/service.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/app/modules/posts/models/schemas.py" target="_blank" rel="noreferrer">backendmini/app/modules/posts/models/schemas.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/libs/meta_graph_client/client.py" target="_blank" rel="noreferrer">backendmini/libs/meta_graph_client/client.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/libs/meta_graph_client/models.py" target="_blank" rel="noreferrer">backendmini/libs/meta_graph_client/models.py</a></p>
+</section><section class="api-entry" id="get-page" data-search="Get Page information /api/v1/posts/page ">
+  <h2>Get Page information</h2><p><span class="method get">GET</span><code class="route-path">/api/v1/posts/page</code></p><p>Gets public information for the Page configured in .env.</p>
+  <h3>Request parameters</h3><p class="muted">This route has no query parameters or request body.</p>
+  
+  <h3>Request examples</h3><h4>Get the configured Page</h4><pre data-lang="http"><code>GET /api/v1/posts/page</code></pre>
+  <h3>Call flow</h3><div class="sequence-wrap"><svg class="sequence-svg" viewBox="0 0 1280 550" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="get-page-title get-page-desc">
+<title id="get-page-title">Get Page information request flow</title>
+<desc id="get-page-desc">Reads information about the configured Facebook Page.</desc>
+<defs>
+<marker id="get-page-arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,7 3,0 6" fill="context-stroke"/></marker>
+</defs>
+<line x1="120.0" y1="66" x2="120.0" y2="526" class="seq-lifeline"/>
+<rect x="22.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="120.0" y="46" text-anchor="middle" class="seq-actor-name">API caller</text>
+<line x1="380.0" y1="66" x2="380.0" y2="526" class="seq-lifeline"/>
+<rect x="282.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="380.0" y="46" text-anchor="middle" class="seq-actor-name">posts router</text>
+<line x1="640.0" y1="66" x2="640.0" y2="526" class="seq-lifeline"/>
+<rect x="542.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="640.0" y="46" text-anchor="middle" class="seq-actor-name">PostService</text>
+<line x1="900.0" y1="66" x2="900.0" y2="526" class="seq-lifeline"/>
+<rect x="802.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="900.0" y="46" text-anchor="middle" class="seq-actor-name">GraphClient</text>
+<line x1="1160.0" y1="66" x2="1160.0" y2="526" class="seq-lifeline"/>
+<rect x="1062.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="1160.0" y="46" text-anchor="middle" class="seq-actor-name">Meta Graph API</text>
+<g class="seq-message request"><path d="M 120.0 110 H 380.0" marker-end="url(#get-page-arrow)"/><text x="250.0" y="103" text-anchor="middle" class="seq-message-label">GET /api/v1/posts/page</text></g>
+<g class="seq-message request"><path d="M 380.0 158 H 640.0" marker-end="url(#get-page-arrow)"/><text x="510.0" y="151" text-anchor="middle" class="seq-message-label">PostService.get_page()</text></g>
+<g class="seq-message request"><path d="M 640.0 206 H 900.0" marker-end="url(#get-page-arrow)"/><text x="770.0" y="199" text-anchor="middle" class="seq-message-label">GraphClient.get_page_info()</text></g>
+<g class="seq-message request"><path d="M 900.0 254 H 1160.0" marker-end="url(#get-page-arrow)"/><text x="1030.0" y="247" text-anchor="middle" class="seq-message-label">GET /{page_id}?fields=...</text></g>
+<g class="seq-message return"><path d="M 1160.0 302 H 900.0" marker-end="url(#get-page-arrow)"/><text x="1030.0" y="295" text-anchor="middle" class="seq-message-label">Page JSON</text></g>
+<g class="seq-message return"><path d="M 900.0 350 H 640.0" marker-end="url(#get-page-arrow)"/><text x="770.0" y="343" text-anchor="middle" class="seq-message-label">FBPage</text></g>
+<g class="seq-message return"><path d="M 640.0 398 H 380.0" marker-end="url(#get-page-arrow)"/><text x="510.0" y="391" text-anchor="middle" class="seq-message-label">PageResponseDTO</text></g>
+<g class="seq-message success"><path d="M 380.0 446 H 120.0" marker-end="url(#get-page-arrow)"/><text x="250.0" y="439" text-anchor="middle" class="seq-message-label">200 JSON</text></g>
+</svg></div>
+  <h3>Response and notes</h3><p>PageResponseDTO, based on FBPage.</p><ul><li>GraphClient calls get_page_info() with PAGE_FIELDS and REQUIRED_PAGE_FIELDS.</li></ul><p class="source-links">Source: <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/app/modules/posts/router.py" target="_blank" rel="noreferrer">backendmini/app/modules/posts/router.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/app/modules/posts/service.py" target="_blank" rel="noreferrer">backendmini/app/modules/posts/service.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/app/modules/posts/models/schemas.py" target="_blank" rel="noreferrer">backendmini/app/modules/posts/models/schemas.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/libs/meta_graph_client/client.py" target="_blank" rel="noreferrer">backendmini/libs/meta_graph_client/client.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/libs/meta_graph_client/models.py" target="_blank" rel="noreferrer">backendmini/libs/meta_graph_client/models.py</a></p>
+</section><section class="api-entry" id="get-post" data-search="Get one post /api/v1/posts/{post_id} post_id">
+  <h2>Get one post</h2><p><span class="method get">GET</span><code class="route-path">/api/v1/posts/{post_id}</code></p><p>Gets one post by its Meta ID.</p>
+  <h3>Request parameters</h3><div class="table-wrap"><table><thead><tr><th scope="col">Parameter</th><th scope="col">Allowed value and default</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>post_id</td><td>Path; non-empty</td><td>Full Meta post ID. Use the ID returned by the posts endpoint.</td></tr></tbody></table></div>
+  
+  <h3>Request examples</h3><h4>Get one post</h4><pre data-lang="http"><code>GET /api/v1/posts/POST_ID</code></pre>
+  <h3>Call flow</h3><div class="sequence-wrap"><svg class="sequence-svg" viewBox="0 0 1280 550" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="get-post-title get-post-desc">
+<title id="get-post-title">Get one post request flow</title>
+<desc id="get-post-desc">Reads one post by its Meta post ID.</desc>
+<defs>
+<marker id="get-post-arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,7 3,0 6" fill="context-stroke"/></marker>
+</defs>
+<line x1="120.0" y1="66" x2="120.0" y2="526" class="seq-lifeline"/>
+<rect x="22.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="120.0" y="46" text-anchor="middle" class="seq-actor-name">API caller</text>
+<line x1="380.0" y1="66" x2="380.0" y2="526" class="seq-lifeline"/>
+<rect x="282.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="380.0" y="46" text-anchor="middle" class="seq-actor-name">posts router</text>
+<line x1="640.0" y1="66" x2="640.0" y2="526" class="seq-lifeline"/>
+<rect x="542.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="640.0" y="46" text-anchor="middle" class="seq-actor-name">PostService</text>
+<line x1="900.0" y1="66" x2="900.0" y2="526" class="seq-lifeline"/>
+<rect x="802.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="900.0" y="46" text-anchor="middle" class="seq-actor-name">GraphClient</text>
+<line x1="1160.0" y1="66" x2="1160.0" y2="526" class="seq-lifeline"/>
+<rect x="1062.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="1160.0" y="46" text-anchor="middle" class="seq-actor-name">Meta Graph API</text>
+<g class="seq-message request"><path d="M 120.0 110 H 380.0" marker-end="url(#get-post-arrow)"/><text x="250.0" y="103" text-anchor="middle" class="seq-message-label">GET /api/v1/posts/{post_id}</text></g>
+<g class="seq-message request"><path d="M 380.0 158 H 640.0" marker-end="url(#get-post-arrow)"/><text x="510.0" y="151" text-anchor="middle" class="seq-message-label">PostService.get_post(id)</text></g>
+<g class="seq-message request"><path d="M 640.0 206 H 900.0" marker-end="url(#get-post-arrow)"/><text x="770.0" y="199" text-anchor="middle" class="seq-message-label">GraphClient.get_post_details(id)</text></g>
+<g class="seq-message request"><path d="M 900.0 254 H 1160.0" marker-end="url(#get-post-arrow)"/><text x="1030.0" y="247" text-anchor="middle" class="seq-message-label">GET /{post_id}?fields=...</text></g>
+<g class="seq-message return"><path d="M 1160.0 302 H 900.0" marker-end="url(#get-post-arrow)"/><text x="1030.0" y="295" text-anchor="middle" class="seq-message-label">Post JSON</text></g>
+<g class="seq-message return"><path d="M 900.0 350 H 640.0" marker-end="url(#get-post-arrow)"/><text x="770.0" y="343" text-anchor="middle" class="seq-message-label">FBPost</text></g>
+<g class="seq-message return"><path d="M 640.0 398 H 380.0" marker-end="url(#get-post-arrow)"/><text x="510.0" y="391" text-anchor="middle" class="seq-message-label">FBPost result</text></g>
+<g class="seq-message success"><path d="M 380.0 446 H 120.0" marker-end="url(#get-post-arrow)"/><text x="250.0" y="439" text-anchor="middle" class="seq-message-label">200 JSON</text></g>
+</svg></div>
+  <h3>Response and notes</h3><p>Returns an FBPost object. The route has no explicit response_model declaration.</p><ul><li>The route calls PostService.get_post(), then GraphClient.get_post_details().</li></ul><p class="source-links">Source: <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/app/modules/posts/router.py" target="_blank" rel="noreferrer">backendmini/app/modules/posts/router.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/app/modules/posts/service.py" target="_blank" rel="noreferrer">backendmini/app/modules/posts/service.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/libs/meta_graph_client/client.py" target="_blank" rel="noreferrer">backendmini/libs/meta_graph_client/client.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/libs/meta_graph_client/models.py" target="_blank" rel="noreferrer">backendmini/libs/meta_graph_client/models.py</a></p>
+</section>
+<h2>Comments and replies</h2>
+<section class="api-entry" id="get-comments-page" data-search="Get post comments /api/v1/posts/{post_id}/comments/page post_id since until order pagination_size after get_all max_results">
+  <h2>Get post comments</h2><p><span class="method get">GET</span><code class="route-path">/api/v1/posts/{post_id}/comments/page</code></p><p>Gets top-level comments for a post. It does not include replies.</p>
+  <h3>Request parameters</h3><div class="table-wrap"><table><thead><tr><th scope="col">Parameter</th><th scope="col">Allowed value and default</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>post_id</td><td>Path; non-empty</td><td>Meta post ID.</td></tr><tr><td>since</td><td>Date or omit</td><td>Include comments on or after this UTC date. Format: YYYY-MM-DD.</td></tr><tr><td>until</td><td>Date or omit</td><td>Include comments on or before this UTC date. A date-only value includes the full UTC day.</td></tr><tr><td>order</td><td>chronological or reverse_chronological; default chronological</td><td>Order comments by creation time.</td></tr><tr><td>pagination_size</td><td>1 to 100; default 100</td><td>Number of comments requested per Meta page.</td></tr><tr><td>after</td><td>Cursor or omit</td><td>Pass next_cursor from the previous response to load the next page.</td></tr><tr><td>get_all</td><td>true or false; default false</td><td>Follow Meta's next links when true. after is ignored in this mode.</td></tr><tr><td>max_results</td><td>1 to 10,000 or omit</td><td>Optional total cap. Use only with get_all=true. Zero is invalid.</td></tr></tbody></table></div>
+  
+  <h3>Request examples</h3><h4>Get one page</h4><pre data-lang="http"><code>GET /api/v1/posts/POST_ID/comments/page?pagination_size=25</code></pre><h4>Load the next page</h4><pre data-lang="http"><code>GET /api/v1/posts/POST_ID/comments/page?pagination_size=25&amp;after={next_cursor}</code></pre><h4>Get all comments</h4><pre data-lang="http"><code>GET /api/v1/posts/POST_ID/comments/page?get_all=true&amp;pagination_size=25</code></pre><h4>Get all comments with a total cap</h4><pre data-lang="http"><code>GET /api/v1/posts/POST_ID/comments/page?get_all=true&amp;max_results=500</code></pre><h4>Get one UTC day</h4><pre data-lang="http"><code>GET /api/v1/posts/POST_ID/comments/page?since=2026-12-11&amp;until=2026-12-11&amp;get_all=true</code></pre>
+  <h3>Call flow</h3><div class="sequence-wrap"><svg class="sequence-svg" viewBox="0 0 1280 550" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="get-comments-page-title get-comments-page-desc">
+<title id="get-comments-page-title">Get post comments request flow</title>
+<desc id="get-comments-page-desc">Gets top-level comments for one post, or follows Meta pages when get_all=true.</desc>
+<defs>
+<marker id="get-comments-page-arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,7 3,0 6" fill="context-stroke"/></marker>
+</defs>
+<line x1="120.0" y1="66" x2="120.0" y2="526" class="seq-lifeline"/>
+<rect x="22.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="120.0" y="46" text-anchor="middle" class="seq-actor-name">API caller</text>
+<line x1="380.0" y1="66" x2="380.0" y2="526" class="seq-lifeline"/>
+<rect x="282.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="380.0" y="46" text-anchor="middle" class="seq-actor-name">comments router</text>
+<line x1="640.0" y1="66" x2="640.0" y2="526" class="seq-lifeline"/>
+<rect x="542.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="640.0" y="46" text-anchor="middle" class="seq-actor-name">CommentService</text>
+<line x1="900.0" y1="66" x2="900.0" y2="526" class="seq-lifeline"/>
+<rect x="802.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="900.0" y="46" text-anchor="middle" class="seq-actor-name">GraphClient</text>
+<line x1="1160.0" y1="66" x2="1160.0" y2="526" class="seq-lifeline"/>
+<rect x="1062.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="1160.0" y="46" text-anchor="middle" class="seq-actor-name">Meta Graph API</text>
+<g class="seq-message request"><path d="M 120.0 110 H 380.0" marker-end="url(#get-comments-page-arrow)"/><text x="250.0" y="103" text-anchor="middle" class="seq-message-label">GET /posts/{id}/comments/page + query</text></g>
+<g class="seq-message request"><path d="M 380.0 158 H 640.0" marker-end="url(#get-comments-page-arrow)"/><text x="510.0" y="151" text-anchor="middle" class="seq-message-label">get_comments_page(..., include_replies=False)</text></g>
+<g class="seq-message request"><path d="M 640.0 206 H 900.0" marker-end="url(#get-comments-page-arrow)"/><text x="770.0" y="199" text-anchor="middle" class="seq-message-label">GraphClient.get_comments_page(...)</text></g>
+<g class="seq-message request"><path d="M 900.0 254 H 1160.0" marker-end="url(#get-comments-page-arrow)"/><text x="1030.0" y="247" text-anchor="middle" class="seq-message-label">GET /{post_id}/comments?filter=toplevel</text></g>
+<g class="seq-message return"><path d="M 1160.0 302 H 900.0" marker-end="url(#get-comments-page-arrow)"/><text x="1030.0" y="295" text-anchor="middle" class="seq-message-label">comment data + paging</text></g>
+<g class="seq-message return"><path d="M 900.0 350 H 640.0" marker-end="url(#get-comments-page-arrow)"/><text x="770.0" y="343" text-anchor="middle" class="seq-message-label">FBCommentPage</text></g>
+<g class="seq-message return"><path d="M 640.0 398 H 380.0" marker-end="url(#get-comments-page-arrow)"/><text x="510.0" y="391" text-anchor="middle" class="seq-message-label">CommentPageResponseDTO</text></g>
+<g class="seq-message success"><path d="M 380.0 446 H 120.0" marker-end="url(#get-comments-page-arrow)"/><text x="250.0" y="439" text-anchor="middle" class="seq-message-label">200 JSON</text></g>
+</svg></div>
+  <h3>Response and notes</h3><p>CommentPageResponseDTO. It contains data, count, has_more, and next_cursor.</p><ul><li>The route passes include_replies=False. Meta receives filter=toplevel.</li><li>With get_all=true, after is ignored. pagination_size still sets each Meta request.</li></ul><p class="source-links">Source: <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/app/modules/comments/router.py" target="_blank" rel="noreferrer">backendmini/app/modules/comments/router.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/app/modules/comments/service.py" target="_blank" rel="noreferrer">backendmini/app/modules/comments/service.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/app/modules/comments/models/schemas.py" target="_blank" rel="noreferrer">backendmini/app/modules/comments/models/schemas.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/libs/meta_graph_client/client.py" target="_blank" rel="noreferrer">backendmini/libs/meta_graph_client/client.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/libs/meta_graph_client/models.py" target="_blank" rel="noreferrer">backendmini/libs/meta_graph_client/models.py</a></p>
+</section><section class="api-entry" id="comment-threads" data-search="Get comment threads /api/v1/posts/{post_id}/comment-threads post_id include_replies max_threads order pagination_size">
+  <h2>Get comment threads</h2><p><span class="method get">GET</span><code class="route-path">/api/v1/posts/{post_id}/comment-threads</code></p><p>Gets comments with no replies, flat replies, or nested replies.</p>
+  <h3>Request parameters</h3><div class="table-wrap"><table><thead><tr><th scope="col">Parameter</th><th scope="col">Allowed value and default</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>post_id</td><td>Path; non-empty</td><td>Meta post ID.</td></tr><tr><td>include_replies</td><td>none, flat, nested; default nested</td><td>none returns top-level comments. flat puts comments and replies in one list. nested puts replies under each comment.</td></tr><tr><td>max_threads</td><td>1 to 1,000 or omit</td><td>Maximum number of top-level comments. Replies do not count toward this value.</td></tr><tr><td>order</td><td>chronological or reverse_chronological; default chronological</td><td>Order comments and replies.</td></tr><tr><td>pagination_size</td><td>1 to 1,000 or omit</td><td>Number of items per Meta request. Omit it to use FB_PAGINATION_SIZE.</td></tr></tbody></table></div>
+  
+  <h3>Request examples</h3><h4>Get top-level comments only</h4><pre data-lang="http"><code>GET /api/v1/posts/POST_ID/comment-threads?include_replies=none</code></pre><h4>Get a flat list</h4><pre data-lang="http"><code>GET /api/v1/posts/POST_ID/comment-threads?include_replies=flat</code></pre><h4>Get nested replies for up to 10 comments</h4><pre data-lang="http"><code>GET /api/v1/posts/POST_ID/comment-threads?include_replies=nested&amp;max_threads=10</code></pre><h4>Use a Meta page size of 250</h4><pre data-lang="http"><code>GET /api/v1/posts/POST_ID/comment-threads?include_replies=nested&amp;pagination_size=250</code></pre>
+  <h3>Call flow</h3><div class="sequence-wrap"><svg class="sequence-svg" viewBox="0 0 1280 550" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="comment-threads-title comment-threads-desc">
+<title id="comment-threads-title">Get comment threads request flow</title>
+<desc id="comment-threads-desc">Returns top-level comments only, a flat list with replies, or a nested reply tree.</desc>
+<defs>
+<marker id="comment-threads-arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,7 3,0 6" fill="context-stroke"/></marker>
+</defs>
+<line x1="120.0" y1="66" x2="120.0" y2="526" class="seq-lifeline"/>
+<rect x="22.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="120.0" y="46" text-anchor="middle" class="seq-actor-name">API caller</text>
+<line x1="380.0" y1="66" x2="380.0" y2="526" class="seq-lifeline"/>
+<rect x="282.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="380.0" y="46" text-anchor="middle" class="seq-actor-name">comments router</text>
+<line x1="640.0" y1="66" x2="640.0" y2="526" class="seq-lifeline"/>
+<rect x="542.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="640.0" y="46" text-anchor="middle" class="seq-actor-name">CommentService</text>
+<line x1="900.0" y1="66" x2="900.0" y2="526" class="seq-lifeline"/>
+<rect x="802.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="900.0" y="46" text-anchor="middle" class="seq-actor-name">GraphClient</text>
+<line x1="1160.0" y1="66" x2="1160.0" y2="526" class="seq-lifeline"/>
+<rect x="1062.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="1160.0" y="46" text-anchor="middle" class="seq-actor-name">Meta Graph API</text>
+<g class="seq-message request"><path d="M 120.0 110 H 380.0" marker-end="url(#comment-threads-arrow)"/><text x="250.0" y="103" text-anchor="middle" class="seq-message-label">GET /posts/{id}/comment-threads?include_replies=...</text></g>
+<g class="seq-message request"><path d="M 380.0 158 H 640.0" marker-end="url(#comment-threads-arrow)"/><text x="510.0" y="151" text-anchor="middle" class="seq-message-label">get_comment_threads_with_option(...)</text></g>
+<g class="seq-message request"><path d="M 640.0 206 H 900.0" marker-end="url(#comment-threads-arrow)"/><text x="770.0" y="199" text-anchor="middle" class="seq-message-label">get_comments() or get_comment_threads()</text></g>
+<g class="seq-message request"><path d="M 900.0 254 H 1160.0" marker-end="url(#comment-threads-arrow)"/><text x="1030.0" y="247" text-anchor="middle" class="seq-message-label">GET /{post_id}/comments</text></g>
+<g class="seq-message return"><path d="M 1160.0 302 H 900.0" marker-end="url(#comment-threads-arrow)"/><text x="1030.0" y="295" text-anchor="middle" class="seq-message-label">comment and reply records</text></g>
+<g class="seq-message return"><path d="M 900.0 350 H 640.0" marker-end="url(#comment-threads-arrow)"/><text x="770.0" y="343" text-anchor="middle" class="seq-message-label">FBComment tree or flat list</text></g>
+<g class="seq-message return"><path d="M 640.0 398 H 380.0" marker-end="url(#comment-threads-arrow)"/><text x="510.0" y="391" text-anchor="middle" class="seq-message-label">CommentListResponseDTO</text></g>
+<g class="seq-message success"><path d="M 380.0 446 H 120.0" marker-end="url(#comment-threads-arrow)"/><text x="250.0" y="439" text-anchor="middle" class="seq-message-label">200 JSON</text></g>
+</svg></div>
+  <h3>Response and notes</h3><p>CommentListResponseDTO with data: list[FBComment] and count.</p><ul><li>This route has no after or get_all parameter. GraphClient follows Meta pages.</li><li>Omit max_threads to get all matching top-level comments. Nested mode can make a request for each comment that has replies.</li><li>max_threads currently has no effect in flat mode.</li></ul><p class="source-links">Source: <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/app/modules/comments/router.py" target="_blank" rel="noreferrer">backendmini/app/modules/comments/router.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/app/modules/comments/service.py" target="_blank" rel="noreferrer">backendmini/app/modules/comments/service.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/app/modules/comments/models/schemas.py" target="_blank" rel="noreferrer">backendmini/app/modules/comments/models/schemas.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/libs/meta_graph_client/client.py" target="_blank" rel="noreferrer">backendmini/libs/meta_graph_client/client.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/libs/meta_graph_client/models.py" target="_blank" rel="noreferrer">backendmini/libs/meta_graph_client/models.py</a></p>
+</section><section class="api-entry" id="get-replies-page" data-search="Get replies to a comment /api/v1/comments/{comment_id}/replies/page comment_id since until order pagination_size after get_all max_results">
+  <h2>Get replies to a comment</h2><p><span class="method get">GET</span><code class="route-path">/api/v1/comments/{comment_id}/replies/page</code></p><p>Gets one page of replies to a comment. It does not recursively load replies to those replies.</p>
+  <h3>Request parameters</h3><div class="table-wrap"><table><thead><tr><th scope="col">Parameter</th><th scope="col">Allowed value and default</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>comment_id</td><td>Path; non-empty</td><td>Meta ID of the parent comment.</td></tr><tr><td>since</td><td>Date or omit</td><td>Include replies on or after this UTC date. Format: YYYY-MM-DD.</td></tr><tr><td>until</td><td>Date or omit</td><td>Include replies on or before this UTC date. A date-only value includes the full UTC day.</td></tr><tr><td>order</td><td>chronological or reverse_chronological; default chronological</td><td>Order replies by creation time.</td></tr><tr><td>pagination_size</td><td>1 to 100; default 100</td><td>Number of replies requested per Meta page.</td></tr><tr><td>after</td><td>Cursor or omit</td><td>Pass next_cursor from the previous response to load the next page.</td></tr><tr><td>get_all</td><td>true or false; default false</td><td>Follow Meta's next links when true. after is ignored in this mode.</td></tr><tr><td>max_results</td><td>1 to 10,000 or omit</td><td>Optional total cap. Use only with get_all=true. Zero is invalid.</td></tr></tbody></table></div>
+  
+  <h3>Request examples</h3><h4>Get one page</h4><pre data-lang="http"><code>GET /api/v1/comments/COMMENT_ID/replies/page?pagination_size=25</code></pre><h4>Load the next page</h4><pre data-lang="http"><code>GET /api/v1/comments/COMMENT_ID/replies/page?pagination_size=25&amp;after={next_cursor}</code></pre><h4>Get all replies</h4><pre data-lang="http"><code>GET /api/v1/comments/COMMENT_ID/replies/page?get_all=true&amp;pagination_size=25</code></pre><h4>Get all replies with a total cap</h4><pre data-lang="http"><code>GET /api/v1/comments/COMMENT_ID/replies/page?get_all=true&amp;max_results=500</code></pre>
+  <h3>Call flow</h3><div class="sequence-wrap"><svg class="sequence-svg" viewBox="0 0 1280 550" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="get-replies-page-title get-replies-page-desc">
+<title id="get-replies-page-title">Get replies to a comment request flow</title>
+<desc id="get-replies-page-desc">Gets one page of replies to a comment, or follows Meta pages with get_all=true.</desc>
+<defs>
+<marker id="get-replies-page-arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,7 3,0 6" fill="context-stroke"/></marker>
+</defs>
+<line x1="120.0" y1="66" x2="120.0" y2="526" class="seq-lifeline"/>
+<rect x="22.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="120.0" y="46" text-anchor="middle" class="seq-actor-name">API caller</text>
+<line x1="380.0" y1="66" x2="380.0" y2="526" class="seq-lifeline"/>
+<rect x="282.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="380.0" y="46" text-anchor="middle" class="seq-actor-name">comments router</text>
+<line x1="640.0" y1="66" x2="640.0" y2="526" class="seq-lifeline"/>
+<rect x="542.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="640.0" y="46" text-anchor="middle" class="seq-actor-name">CommentService</text>
+<line x1="900.0" y1="66" x2="900.0" y2="526" class="seq-lifeline"/>
+<rect x="802.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="900.0" y="46" text-anchor="middle" class="seq-actor-name">GraphClient</text>
+<line x1="1160.0" y1="66" x2="1160.0" y2="526" class="seq-lifeline"/>
+<rect x="1062.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="1160.0" y="46" text-anchor="middle" class="seq-actor-name">Meta Graph API</text>
+<g class="seq-message request"><path d="M 120.0 110 H 380.0" marker-end="url(#get-replies-page-arrow)"/><text x="250.0" y="103" text-anchor="middle" class="seq-message-label">GET /comments/{id}/replies/page + query</text></g>
+<g class="seq-message request"><path d="M 380.0 158 H 640.0" marker-end="url(#get-replies-page-arrow)"/><text x="510.0" y="151" text-anchor="middle" class="seq-message-label">get_replies_page(...)</text></g>
+<g class="seq-message request"><path d="M 640.0 206 H 900.0" marker-end="url(#get-replies-page-arrow)"/><text x="770.0" y="199" text-anchor="middle" class="seq-message-label">GraphClient.get_replies_page(...)</text></g>
+<g class="seq-message request"><path d="M 900.0 254 H 1160.0" marker-end="url(#get-replies-page-arrow)"/><text x="1030.0" y="247" text-anchor="middle" class="seq-message-label">GET /{comment_id}/comments</text></g>
+<g class="seq-message return"><path d="M 1160.0 302 H 900.0" marker-end="url(#get-replies-page-arrow)"/><text x="1030.0" y="295" text-anchor="middle" class="seq-message-label">reply data + paging</text></g>
+<g class="seq-message return"><path d="M 900.0 350 H 640.0" marker-end="url(#get-replies-page-arrow)"/><text x="770.0" y="343" text-anchor="middle" class="seq-message-label">FBCommentPage</text></g>
+<g class="seq-message return"><path d="M 640.0 398 H 380.0" marker-end="url(#get-replies-page-arrow)"/><text x="510.0" y="391" text-anchor="middle" class="seq-message-label">CommentPageResponseDTO</text></g>
+<g class="seq-message success"><path d="M 380.0 446 H 120.0" marker-end="url(#get-replies-page-arrow)"/><text x="250.0" y="439" text-anchor="middle" class="seq-message-label">200 JSON</text></g>
+</svg></div>
+  <h3>Response and notes</h3><p>CommentPageResponseDTO. It contains data, count, has_more, and next_cursor.</p><ul><li>With get_all=true, after is ignored. pagination_size still sets each Meta request.</li><li>The endpoint does not expose include_nested_replies.</li></ul><p class="source-links">Source: <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/app/modules/comments/router.py" target="_blank" rel="noreferrer">backendmini/app/modules/comments/router.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/app/modules/comments/service.py" target="_blank" rel="noreferrer">backendmini/app/modules/comments/service.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/app/modules/comments/models/schemas.py" target="_blank" rel="noreferrer">backendmini/app/modules/comments/models/schemas.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/libs/meta_graph_client/client.py" target="_blank" rel="noreferrer">backendmini/libs/meta_graph_client/client.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/libs/meta_graph_client/models.py" target="_blank" rel="noreferrer">backendmini/libs/meta_graph_client/models.py</a></p>
+</section><section class="api-entry" id="get-comment" data-search="Get one comment /api/v1/comments/{comment_id} comment_id">
+  <h2>Get one comment</h2><p><span class="method get">GET</span><code class="route-path">/api/v1/comments/{comment_id}</code></p><p>Gets one comment or reply by its Meta ID.</p>
+  <h3>Request parameters</h3><div class="table-wrap"><table><thead><tr><th scope="col">Parameter</th><th scope="col">Allowed value and default</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>comment_id</td><td>Path; non-empty</td><td>Full Meta comment or reply ID.</td></tr></tbody></table></div>
+  
+  <h3>Request examples</h3><h4>Get one comment</h4><pre data-lang="http"><code>GET /api/v1/comments/COMMENT_ID</code></pre>
+  <h3>Call flow</h3><div class="sequence-wrap"><svg class="sequence-svg" viewBox="0 0 1280 550" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="get-comment-title get-comment-desc">
+<title id="get-comment-title">Get one comment request flow</title>
+<desc id="get-comment-desc">Reads one comment or reply by its Meta ID.</desc>
+<defs>
+<marker id="get-comment-arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,7 3,0 6" fill="context-stroke"/></marker>
+</defs>
+<line x1="120.0" y1="66" x2="120.0" y2="526" class="seq-lifeline"/>
+<rect x="22.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="120.0" y="46" text-anchor="middle" class="seq-actor-name">API caller</text>
+<line x1="380.0" y1="66" x2="380.0" y2="526" class="seq-lifeline"/>
+<rect x="282.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="380.0" y="46" text-anchor="middle" class="seq-actor-name">comments router</text>
+<line x1="640.0" y1="66" x2="640.0" y2="526" class="seq-lifeline"/>
+<rect x="542.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="640.0" y="46" text-anchor="middle" class="seq-actor-name">CommentService</text>
+<line x1="900.0" y1="66" x2="900.0" y2="526" class="seq-lifeline"/>
+<rect x="802.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="900.0" y="46" text-anchor="middle" class="seq-actor-name">GraphClient</text>
+<line x1="1160.0" y1="66" x2="1160.0" y2="526" class="seq-lifeline"/>
+<rect x="1062.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="1160.0" y="46" text-anchor="middle" class="seq-actor-name">Meta Graph API</text>
+<g class="seq-message request"><path d="M 120.0 110 H 380.0" marker-end="url(#get-comment-arrow)"/><text x="250.0" y="103" text-anchor="middle" class="seq-message-label">GET /api/v1/comments/{comment_id}</text></g>
+<g class="seq-message request"><path d="M 380.0 158 H 640.0" marker-end="url(#get-comment-arrow)"/><text x="510.0" y="151" text-anchor="middle" class="seq-message-label">CommentService.get_comment(id)</text></g>
+<g class="seq-message request"><path d="M 640.0 206 H 900.0" marker-end="url(#get-comment-arrow)"/><text x="770.0" y="199" text-anchor="middle" class="seq-message-label">GraphClient.get_comment_details(id)</text></g>
+<g class="seq-message request"><path d="M 900.0 254 H 1160.0" marker-end="url(#get-comment-arrow)"/><text x="1030.0" y="247" text-anchor="middle" class="seq-message-label">GET /{comment_id}?fields=...</text></g>
+<g class="seq-message return"><path d="M 1160.0 302 H 900.0" marker-end="url(#get-comment-arrow)"/><text x="1030.0" y="295" text-anchor="middle" class="seq-message-label">Comment JSON</text></g>
+<g class="seq-message return"><path d="M 900.0 350 H 640.0" marker-end="url(#get-comment-arrow)"/><text x="770.0" y="343" text-anchor="middle" class="seq-message-label">FBComment</text></g>
+<g class="seq-message return"><path d="M 640.0 398 H 380.0" marker-end="url(#get-comment-arrow)"/><text x="510.0" y="391" text-anchor="middle" class="seq-message-label">FBComment result</text></g>
+<g class="seq-message success"><path d="M 380.0 446 H 120.0" marker-end="url(#get-comment-arrow)"/><text x="250.0" y="439" text-anchor="middle" class="seq-message-label">200 JSON</text></g>
+</svg></div>
+  <h3>Response and notes</h3><p>Returns an FBComment object. The route has no explicit response_model declaration.</p><ul><li>The client maps the response to FBComment. The model supports author, parent, attachment, reactions, and replies.</li></ul><p class="source-links">Source: <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/app/modules/comments/router.py" target="_blank" rel="noreferrer">backendmini/app/modules/comments/router.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/app/modules/comments/service.py" target="_blank" rel="noreferrer">backendmini/app/modules/comments/service.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/libs/meta_graph_client/client.py" target="_blank" rel="noreferrer">backendmini/libs/meta_graph_client/client.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/libs/meta_graph_client/models.py" target="_blank" rel="noreferrer">backendmini/libs/meta_graph_client/models.py</a></p>
+</section><section class="api-entry" id="create-reply" data-search="Create a reply /api/v1/comments/{comment_id}/replies comment_id">
+  <h2>Create a reply</h2><p><span class="method post">POST</span><code class="route-path">/api/v1/comments/{comment_id}/replies</code></p><p>Creates a Page reply to an existing comment.</p>
+  <h3>Request parameters</h3><div class="table-wrap"><table><thead><tr><th scope="col">Parameter</th><th scope="col">Allowed value and default</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>comment_id</td><td>Path; non-empty</td><td>Meta ID of the comment to reply to.</td></tr></tbody></table></div>
+  <h3>Request body</h3><div class="table-wrap"><table><thead><tr><th scope="col">JSON field</th><th scope="col">Allowed value</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>message</td><td>JSON string; 1 to 8,000 characters</td><td>Text for the Page reply. The request model is ReplyRequestDTO.</td></tr></tbody></table></div>
+  <h3>Request examples</h3><h4>Create a reply</h4><pre data-lang="http"><code>POST /api/v1/comments/COMMENT_ID/replies
+Content-Type: application/json
+
+{
+  &quot;message&quot;: &quot;Thanks for your feedback.&quot;
+}</code></pre><h4>Example response</h4><pre data-lang="json"><code>{
+  &quot;success&quot;: true,
+  &quot;id&quot;: &quot;NEW_COMMENT_ID&quot;
+}</code></pre>
+  <h3>Call flow</h3><div class="sequence-wrap"><svg class="sequence-svg" viewBox="0 0 1280 550" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="create-reply-title create-reply-desc">
+<title id="create-reply-title">Create a reply request flow</title>
+<desc id="create-reply-desc">Posts a Page reply to an existing comment.</desc>
+<defs>
+<marker id="create-reply-arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,7 3,0 6" fill="context-stroke"/></marker>
+</defs>
+<line x1="120.0" y1="66" x2="120.0" y2="526" class="seq-lifeline"/>
+<rect x="22.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="120.0" y="46" text-anchor="middle" class="seq-actor-name">API caller</text>
+<line x1="380.0" y1="66" x2="380.0" y2="526" class="seq-lifeline"/>
+<rect x="282.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="380.0" y="46" text-anchor="middle" class="seq-actor-name">comments router</text>
+<line x1="640.0" y1="66" x2="640.0" y2="526" class="seq-lifeline"/>
+<rect x="542.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="640.0" y="46" text-anchor="middle" class="seq-actor-name">CommentService</text>
+<line x1="900.0" y1="66" x2="900.0" y2="526" class="seq-lifeline"/>
+<rect x="802.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="900.0" y="46" text-anchor="middle" class="seq-actor-name">GraphClient</text>
+<line x1="1160.0" y1="66" x2="1160.0" y2="526" class="seq-lifeline"/>
+<rect x="1062.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="1160.0" y="46" text-anchor="middle" class="seq-actor-name">Meta Graph API</text>
+<g class="seq-message request"><path d="M 120.0 110 H 380.0" marker-end="url(#create-reply-arrow)"/><text x="250.0" y="103" text-anchor="middle" class="seq-message-label">POST path + {message}</text></g>
+<g class="seq-message request"><path d="M 380.0 158 H 640.0" marker-end="url(#create-reply-arrow)"/><text x="510.0" y="151" text-anchor="middle" class="seq-message-label">create_reply(id, message)</text></g>
+<g class="seq-message request"><path d="M 640.0 206 H 900.0" marker-end="url(#create-reply-arrow)"/><text x="770.0" y="199" text-anchor="middle" class="seq-message-label">GraphClient.create_reply(...)</text></g>
+<g class="seq-message request"><path d="M 900.0 254 H 1160.0" marker-end="url(#create-reply-arrow)"/><text x="1030.0" y="247" text-anchor="middle" class="seq-message-label">POST /{comment_id}/comments</text></g>
+<g class="seq-message return"><path d="M 1160.0 302 H 900.0" marker-end="url(#create-reply-arrow)"/><text x="1030.0" y="295" text-anchor="middle" class="seq-message-label">new comment id</text></g>
+<g class="seq-message return"><path d="M 900.0 350 H 640.0" marker-end="url(#create-reply-arrow)"/><text x="770.0" y="343" text-anchor="middle" class="seq-message-label">Meta result</text></g>
+<g class="seq-message return"><path d="M 640.0 398 H 380.0" marker-end="url(#create-reply-arrow)"/><text x="510.0" y="391" text-anchor="middle" class="seq-message-label">MutationResponseDTO</text></g>
+<g class="seq-message success"><path d="M 380.0 446 H 120.0" marker-end="url(#create-reply-arrow)"/><text x="250.0" y="439" text-anchor="middle" class="seq-message-label">201 JSON</text></g>
+</svg></div>
+  <h3>Response and notes</h3><p>HTTP 201. MutationResponseDTO contains success and the new comment id.</p><ul><li>ReplyRequestDTO accepts a message from 1 to 8,000 characters.</li><li>The Page token must have permission to reply to the selected comment.</li></ul><p class="source-links">Source: <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/app/modules/comments/router.py" target="_blank" rel="noreferrer">backendmini/app/modules/comments/router.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/app/modules/comments/service.py" target="_blank" rel="noreferrer">backendmini/app/modules/comments/service.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/app/shared/schemas.py" target="_blank" rel="noreferrer">backendmini/app/shared/schemas.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/libs/meta_graph_client/client.py" target="_blank" rel="noreferrer">backendmini/libs/meta_graph_client/client.py</a></p>
+</section><section class="api-entry" id="delete-comment" data-search="Delete a comment or reply /api/v1/comments/{comment_id} comment_id">
+  <h2>Delete a comment or reply</h2><p><span class="method delete">DELETE</span><code class="route-path">/api/v1/comments/{comment_id}</code></p><p>Deletes a comment or reply that the configured Page token can manage.</p>
+  <h3>Request parameters</h3><div class="table-wrap"><table><thead><tr><th scope="col">Parameter</th><th scope="col">Allowed value and default</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>comment_id</td><td>Path; non-empty</td><td>Meta ID of the comment or reply to delete.</td></tr></tbody></table></div>
+  
+  <h3>Request examples</h3><h4>Delete a comment</h4><pre data-lang="http"><code>DELETE /api/v1/comments/COMMENT_ID</code></pre><h4>Example response</h4><pre data-lang="json"><code>{
+  &quot;success&quot;: true
+}</code></pre>
+  <h3>Call flow</h3><div class="sequence-wrap"><svg class="sequence-svg" viewBox="0 0 1280 550" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="delete-comment-title delete-comment-desc">
+<title id="delete-comment-title">Delete a comment or reply request flow</title>
+<desc id="delete-comment-desc">Deletes a Page comment or reply that the configured Page token can manage.</desc>
+<defs>
+<marker id="delete-comment-arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,7 3,0 6" fill="context-stroke"/></marker>
+</defs>
+<line x1="120.0" y1="66" x2="120.0" y2="526" class="seq-lifeline"/>
+<rect x="22.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="120.0" y="46" text-anchor="middle" class="seq-actor-name">API caller</text>
+<line x1="380.0" y1="66" x2="380.0" y2="526" class="seq-lifeline"/>
+<rect x="282.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="380.0" y="46" text-anchor="middle" class="seq-actor-name">comments router</text>
+<line x1="640.0" y1="66" x2="640.0" y2="526" class="seq-lifeline"/>
+<rect x="542.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="640.0" y="46" text-anchor="middle" class="seq-actor-name">CommentService</text>
+<line x1="900.0" y1="66" x2="900.0" y2="526" class="seq-lifeline"/>
+<rect x="802.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="900.0" y="46" text-anchor="middle" class="seq-actor-name">GraphClient</text>
+<line x1="1160.0" y1="66" x2="1160.0" y2="526" class="seq-lifeline"/>
+<rect x="1062.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="1160.0" y="46" text-anchor="middle" class="seq-actor-name">Meta Graph API</text>
+<g class="seq-message request"><path d="M 120.0 110 H 380.0" marker-end="url(#delete-comment-arrow)"/><text x="250.0" y="103" text-anchor="middle" class="seq-message-label">DELETE /api/v1/comments/{comment_id}</text></g>
+<g class="seq-message request"><path d="M 380.0 158 H 640.0" marker-end="url(#delete-comment-arrow)"/><text x="510.0" y="151" text-anchor="middle" class="seq-message-label">CommentService.delete_comment(id)</text></g>
+<g class="seq-message request"><path d="M 640.0 206 H 900.0" marker-end="url(#delete-comment-arrow)"/><text x="770.0" y="199" text-anchor="middle" class="seq-message-label">GraphClient.delete_comment(id)</text></g>
+<g class="seq-message request"><path d="M 900.0 254 H 1160.0" marker-end="url(#delete-comment-arrow)"/><text x="1030.0" y="247" text-anchor="middle" class="seq-message-label">DELETE /{comment_id}</text></g>
+<g class="seq-message return"><path d="M 1160.0 302 H 900.0" marker-end="url(#delete-comment-arrow)"/><text x="1030.0" y="295" text-anchor="middle" class="seq-message-label">success result</text></g>
+<g class="seq-message return"><path d="M 900.0 350 H 640.0" marker-end="url(#delete-comment-arrow)"/><text x="770.0" y="343" text-anchor="middle" class="seq-message-label">Meta result</text></g>
+<g class="seq-message return"><path d="M 640.0 398 H 380.0" marker-end="url(#delete-comment-arrow)"/><text x="510.0" y="391" text-anchor="middle" class="seq-message-label">MutationResponseDTO</text></g>
+<g class="seq-message success"><path d="M 380.0 446 H 120.0" marker-end="url(#delete-comment-arrow)"/><text x="250.0" y="439" text-anchor="middle" class="seq-message-label">200 JSON</text></g>
+</svg></div>
+  <h3>Response and notes</h3><p>MutationResponseDTO contains success.</p><ul><li>The Page token must have permission to manage the selected comment.</li><li>This route returns the Meta success result through MutationResponseDTO.</li></ul><p class="source-links">Source: <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/app/modules/comments/router.py" target="_blank" rel="noreferrer">backendmini/app/modules/comments/router.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/app/modules/comments/service.py" target="_blank" rel="noreferrer">backendmini/app/modules/comments/service.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/app/shared/schemas.py" target="_blank" rel="noreferrer">backendmini/app/shared/schemas.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/libs/meta_graph_client/client.py" target="_blank" rel="noreferrer">backendmini/libs/meta_graph_client/client.py</a></p>
+</section>
+<h2>Reports</h2>
+<section class="api-entry" id="comment-report" data-search="Create a comment report /api/v1/reports/posts/{post_id}/commentreport post_id">
+  <h2>Create a comment report</h2><p><span class="method get">GET</span><code class="route-path">/api/v1/reports/posts/{post_id}/commentreport</code></p><p>Loads comments and replies for one post, then classifies their text with the configured decision model.</p>
+  <h3>Request parameters</h3><div class="table-wrap"><table><thead><tr><th scope="col">Parameter</th><th scope="col">Allowed value and default</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>post_id</td><td>Path; non-empty</td><td>Meta post ID. This is the only request input.</td></tr></tbody></table></div>
+  
+  <h3>Request examples</h3><h4>Create a report</h4><pre data-lang="http"><code>GET /api/v1/reports/posts/POST_ID/commentreport</code></pre>
+  <h3>Call flow</h3><div class="sequence-wrap"><svg class="sequence-svg" viewBox="0 0 1280 550" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="comment-report-title comment-report-desc">
+<title id="comment-report-title">Create a post comment report request flow</title>
+<desc id="comment-report-desc">Fetches a post&#x27;s comments and replies, then classifies each non-empty message with the configured decision model.</desc>
+<defs>
+<marker id="comment-report-arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,7 3,0 6" fill="context-stroke"/></marker>
+</defs>
+<line x1="120.0" y1="66" x2="120.0" y2="526" class="seq-lifeline"/>
+<rect x="22.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="120.0" y="46" text-anchor="middle" class="seq-actor-name">API caller</text>
+<line x1="380.0" y1="66" x2="380.0" y2="526" class="seq-lifeline"/>
+<rect x="282.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="380.0" y="46" text-anchor="middle" class="seq-actor-name">reports router</text>
+<line x1="640.0" y1="66" x2="640.0" y2="526" class="seq-lifeline"/>
+<rect x="542.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="640.0" y="46" text-anchor="middle" class="seq-actor-name">ReportService</text>
+<line x1="900.0" y1="66" x2="900.0" y2="526" class="seq-lifeline"/>
+<rect x="802.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="900.0" y="46" text-anchor="middle" class="seq-actor-name">GraphClient</text>
+<line x1="1160.0" y1="66" x2="1160.0" y2="526" class="seq-lifeline"/>
+<rect x="1062.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="1160.0" y="46" text-anchor="middle" class="seq-actor-name">Meta Graph API</text>
+<g class="seq-message request"><path d="M 120.0 110 H 380.0" marker-end="url(#comment-report-arrow)"/><text x="250.0" y="103" text-anchor="middle" class="seq-message-label">GET /reports/posts/{id}/commentreport</text></g>
+<g class="seq-message request"><path d="M 380.0 158 H 640.0" marker-end="url(#comment-report-arrow)"/><text x="510.0" y="151" text-anchor="middle" class="seq-message-label">create_post_comment_report(id)</text></g>
+<g class="seq-message request"><path d="M 640.0 206 H 900.0" marker-end="url(#comment-report-arrow)"/><text x="770.0" y="199" text-anchor="middle" class="seq-message-label">get_comment_threads_with_option(flat)</text></g>
+<g class="seq-message request"><path d="M 900.0 254 H 1160.0" marker-end="url(#comment-report-arrow)"/><text x="1030.0" y="247" text-anchor="middle" class="seq-message-label">GET /{post_id}/comments?filter=stream</text></g>
+<g class="seq-message return"><path d="M 1160.0 302 H 900.0" marker-end="url(#comment-report-arrow)"/><text x="1030.0" y="295" text-anchor="middle" class="seq-message-label">flat FBComment records</text></g>
+<g class="seq-message return"><path d="M 900.0 350 H 640.0" marker-end="url(#comment-report-arrow)"/><text x="770.0" y="343" text-anchor="middle" class="seq-message-label">comments and replies</text></g>
+<g class="seq-message return"><path d="M 640.0 398 H 380.0" marker-end="url(#comment-report-arrow)"/><text x="510.0" y="391" text-anchor="middle" class="seq-message-label">CommentReportDTO → {data: ...}</text></g>
+<g class="seq-message success"><path d="M 380.0 446 H 120.0" marker-end="url(#comment-report-arrow)"/><text x="250.0" y="439" text-anchor="middle" class="seq-message-label">200 JSON report</text></g>
+</svg></div>
+  <h3>Response and notes</h3><p>CommentReportResponseDTO wraps the report in data.</p><ul><li>The report service requests a flat list of comments and replies and follows Meta pagination.</li><li>The route has no date, order, after, or pagination_size parameter.</li><li>The current total_customer_threads field counts each returned comment and reply record.</li></ul><p class="source-links">Source: <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/app/modules/report/router.py" target="_blank" rel="noreferrer">backendmini/app/modules/report/router.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/app/modules/report/service.py" target="_blank" rel="noreferrer">backendmini/app/modules/report/service.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/app/modules/report/models/schemas.py" target="_blank" rel="noreferrer">backendmini/app/modules/report/models/schemas.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/libs/comment_analyzer/report.py" target="_blank" rel="noreferrer">backendmini/libs/comment_analyzer/report.py</a> · <a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/backendmini/libs/comment_analyzer/models.py" target="_blank" rel="noreferrer">backendmini/libs/comment_analyzer/models.py</a></p>
+</section>
+<h2>Common errors</h2>
+<p>Graph client errors use an error object. FastAPI request validation errors use FastAPI's default detail format.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">HTTP status</th><th scope="col">Error code</th><th scope="col">Cause</th></tr></thead><tbody><tr><td>400</td><td>META_BAD_REQUEST</td><td>Invalid Graph request or client input.</td></tr><tr><td>401</td><td>META_TOKEN_INVALID / META_TOKEN_EXPIRED</td><td>The Page token is invalid or expired.</td></tr><tr><td>403</td><td>META_PERMISSION_DENIED</td><td>The token or Page does not have the required access.</td></tr><tr><td>429</td><td>META_RATE_LIMIT</td><td>Meta rate limit reached.</td></tr><tr><td>502</td><td>META_API_ERROR / META_INVALID_RESPONSE / COMMENT_REPORT_ERROR</td><td>Meta returned an error, the response shape was invalid, or report analysis failed.</td></tr><tr><td>503</td><td>META_NOT_CONFIGURED</td><td>Required Page settings are missing.</td></tr><tr><td>504</td><td>META_NETWORK_ERROR</td><td>The backend could not reach Meta before the request timeout.</td></tr><tr><td>422</td><td>FastAPI validation error</td><td>A path, query, or request body value is invalid.</td></tr><tr><td>500</td><td>INTERNAL_ERROR</td><td>An unexpected error occurred in the backend.</td></tr></tbody></table></div>
+<h3>Meta error example</h3>
+<pre data-lang="json"><code>{
+  &quot;error&quot;: {
+    &quot;code&quot;: &quot;META_API_ERROR&quot;,
+    &quot;message&quot;: &quot;Message from Meta&quot;,
+    &quot;meta_code&quot;: 100,
+    &quot;fbtrace_id&quot;: &quot;meta-trace-id&quot;
+  }
+}</code></pre>
+<h2>Response model summary</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Endpoint type</th><th scope="col">Pydantic response</th></tr></thead><tbody><tr><td>Posts collection</td><td>PostPageResponseDTO → FBPostPage → list[FBPost]</td></tr><tr><td>Page information</td><td>PageResponseDTO → FBPage</td></tr><tr><td>Comment or reply page</td><td>CommentPageResponseDTO → FBCommentPage → list[FBComment]</td></tr><tr><td>Comment threads</td><td>CommentListResponseDTO → ItemListDTO[FBComment]</td></tr><tr><td>Create or delete comment</td><td>MutationResponseDTO</td></tr><tr><td>Comment report</td><td>CommentReportResponseDTO → CommentReportDTO</td></tr></tbody></table></div>
+<h3>Fields in post and comment models</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">Model</th><th scope="col">Current fields and values</th></tr></thead><tbody><tr><td>FBPost</td><td>id, created_time, permalink_url, full_picture, message, story, is_hidden, admin_creator, shares, comments summary, reaction summary, and attachments.</td></tr><tr><td>FBComment</td><td>id, created_time, message, author, parent, like_count, comment_count, permalink_url, is_hidden, attachment, reactions, and replies.</td></tr><tr><td>FBPage</td><td>id, name, about, category, fan_count, followers_count, and link.</td></tr><tr><td>Reaction counts</td><td>like, love, care, haha, wow, sad, and angry. The models also expose summary totals where Meta returns them.</td></tr></tbody></table></div>
+<p>See <a href="developer-guide.html#change-fields">Change post or comment fields</a> for the Graph field list and Pydantic model path.</p>
+
+          <footer class="page-footer"><p>Written with ASD-STE100 Issue 9 as a guide. This site has not had a formal STE dictionary review.</p><a href="https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf" target="_blank" rel="noreferrer">ASD-STE100 Issue 9 ↗</a></footer>
+        </main>
+        <aside class="toc" aria-label="On this page"><p>On this page</p><nav id="page-toc"></nav></aside>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

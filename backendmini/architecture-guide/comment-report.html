@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Understand how comments reach CommentReport and how its counts are produced.">
+  <title>Comment report · Backend Mini docs</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
+</head>
+<body data-page="report">
+  <a class="skip-link" href="#doc-content">Skip to content</a>
+  <div class="site-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark">BM</span><span><strong>Backend Mini</strong><small>Project docs</small></span></a>
+      <div class="search-wrap">
+        <label class="sr-only" for="docs-search">Search pages and routes</label>
+        <input id="docs-search" type="search" placeholder="Search docs..." autocomplete="off" aria-controls="search-results">
+        <kbd>Ctrl K</kbd>
+        <div id="search-results" class="search-results" role="listbox" hidden></div>
+      </div>
+      <nav class="side-nav" id="side-nav" aria-label="Documentation"><p class="nav-group">Start here</p><a class="nav-link" data-search="Overview project fastapi meta graph api ollama stakeholders" href="index.html">Overview</a><a class="nav-link" data-search="For teams and stakeholders non-technical users limits report meanings" href="for-teams.html">For teams and stakeholders</a><p class="nav-group">Use the API</p><a class="nav-link" data-search="Getting started python uv env token page id ollama run docs" href="getting-started.html">Getting started</a><a class="nav-link" data-search="API reference routes endpoints posts comments replies report pagination" href="api-reference.html">API reference</a><p class="nav-group">Understand the code</p><a class="nav-link" data-search="Architecture folders files functions connections flow middleware" href="architecture.html">Architecture</a><a class="nav-link" data-search="Graph API client GraphClient fields models pagination errors" href="graph-client.html">Graph API client</a><a class="nav-link" data-search="Comment report CommentReport TypeSafe Ollama DTO spam sentiment urgency issues" href="comment-report.html" aria-current="page">Comment report</a><p class="nav-group">Build and maintain</p><a class="nav-link" data-search="Developer guide new endpoint function router service dto pydantic models" href="developer-guide.html">Developer guide</a><a class="nav-link" data-search="Code review cors duplicated request collection page dependency response model" href="code-review.html">Code review</a><a class="nav-link" data-search="PDFs and publishing pdf preview github pages documentation standard" href="resources.html">PDFs and publishing</a></nav>
+      <div class="sidebar-foot"><span>backendmini</span><span>v0.1.0</span></div>
+    </aside>
+    <button class="nav-scrim" id="nav-scrim" aria-label="Close navigation" hidden></button>
+    <div class="content-shell">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="menu-button" aria-label="Open navigation" aria-expanded="false"><span class="menu-glyph"></span></button>
+        <div class="breadcrumbs"><a href="index.html">Docs</a><span>/</span><span>Understand the code</span></div>
+        <div class="top-actions">
+          <a class="github-link" href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer" target="_blank" rel="noreferrer" aria-label="Open project on GitHub">GitHub ↗</a>
+          <label class="theme-control"><span class="sr-only">Color theme</span><select id="map-theme"><option value="light" selected>Light</option><option value="dark">Dark</option></select></label>
+        </div>
+      </header>
+      <div class="doc-layout">
+        <main class="doc-content" id="doc-content" tabindex="-1">
+          <p class="eyebrow">Understand the code</p>
+          <h1>Comment report</h1>
+          <p class="page-lead">Understand how comments reach CommentReport and how its counts are produced.</p>
+          
+<h2>Report path</h2>
+<p>The report route takes one post ID. The report service loads a flat list of comments and replies. It passes that list to CommentReport.</p>
+<div class="sequence-wrap"><svg class="sequence-svg" viewBox="0 0 1280 598" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="report-class-flow-title report-class-flow-desc">
+<title id="report-class-flow-title">CommentReport class request flow</title>
+<desc id="report-class-flow-desc">ReportService fetches flat comments and replies through GraphClient. CommentReport skips blank messages, asks Ollama to classify each other message, and aggregates the typed result.</desc>
+<defs>
+<marker id="report-class-flow-arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,7 3,0 6" fill="context-stroke"/></marker>
+</defs>
+<line x1="120.0" y1="66" x2="120.0" y2="574" class="seq-lifeline"/>
+<rect x="22.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="120.0" y="46" text-anchor="middle" class="seq-actor-name">ReportService</text>
+<line x1="380.0" y1="66" x2="380.0" y2="574" class="seq-lifeline"/>
+<rect x="282.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="380.0" y="36" text-anchor="middle" class="seq-actor-name">CommentService</text><text x="380.0" y="52" text-anchor="middle" class="seq-actor-sub">GraphClient</text>
+<line x1="640.0" y1="66" x2="640.0" y2="574" class="seq-lifeline"/>
+<rect x="542.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="640.0" y="46" text-anchor="middle" class="seq-actor-name">Meta Graph API</text>
+<line x1="900.0" y1="66" x2="900.0" y2="574" class="seq-lifeline"/>
+<rect x="802.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="900.0" y="46" text-anchor="middle" class="seq-actor-name">CommentReport</text>
+<line x1="1160.0" y1="66" x2="1160.0" y2="574" class="seq-lifeline"/>
+<rect x="1062.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
+<text x="1160.0" y="46" text-anchor="middle" class="seq-actor-name">Ollama</text>
+<g class="seq-message request"><path d="M 120.0 110 H 380.0" marker-end="url(#report-class-flow-arrow)"/><text x="250.0" y="103" text-anchor="middle" class="seq-message-label">get_comment_threads_with_option(flat)</text></g>
+<g class="seq-message request"><path d="M 380.0 158 H 640.0" marker-end="url(#report-class-flow-arrow)"/><text x="510.0" y="151" text-anchor="middle" class="seq-message-label">GET /{post_id}/comments · filter=stream</text></g>
+<g class="seq-message return"><path d="M 640.0 206 H 380.0" marker-end="url(#report-class-flow-arrow)"/><text x="510.0" y="199" text-anchor="middle" class="seq-message-label">comments + replies · paged</text></g>
+<g class="seq-message return"><path d="M 380.0 254 H 120.0" marker-end="url(#report-class-flow-arrow)"/><text x="250.0" y="247" text-anchor="middle" class="seq-message-label">list[FBComment]</text></g>
+<g class="seq-message request"><path d="M 120.0 302 H 900.0" marker-end="url(#report-class-flow-arrow)"/><text x="510.0" y="295" text-anchor="middle" class="seq-message-label">create_report(comments)</text></g>
+<g class="seq-message request"><path d="M 900.0 350 h 28 v 20 h -28" marker-end="url(#report-class-flow-arrow)"/><text x="948.0" y="343" text-anchor="start" class="seq-message-label">validate → skip blank → aggregate counts</text></g>
+<g class="seq-message request"><path d="M 900.0 398 H 1160.0" marker-end="url(#report-class-flow-arrow)"/><text x="1030.0" y="391" text-anchor="middle" class="seq-message-label">TypeSafeClient.system_one(comment)</text></g>
+<g class="seq-message return"><path d="M 1160.0 446 H 900.0" marker-end="url(#report-class-flow-arrow)"/><text x="1030.0" y="439" text-anchor="middle" class="seq-message-label">issue · sentiment · urgency · spam</text></g>
+<g class="seq-message success"><path d="M 900.0 494 H 120.0" marker-end="url(#report-class-flow-arrow)"/><text x="510.0" y="487" text-anchor="middle" class="seq-message-label">CommentReportDTO</text></g>
+</svg></div>
+<h2>CommentReport class</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Function</th><th scope="col">Role</th></tr></thead><tbody><tr><td>__init__()</td><td>Checks model and URL settings. Creates the TypeSafe question objects once.</td></tr><tr><td>_validate_comments()</td><td>Checks that each item has a non-empty id and a string or missing message.</td></tr><tr><td>_questions()</td><td>Defines issue, sentiment, urgency, and spam choices and criteria.</td></tr><tr><td>create_report()</td><td>Skips blank text. Calls TypeSafeClient.system_one() for each other message. Checks labels and counts results.</td></tr></tbody></table></div>
+<h2 id="classification">Classification choices</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Field</th><th scope="col">Allowed values</th></tr></thead><tbody><tr><td>issue</td><td>mobile_data, coverage, billing, calls, top_ups, sms, sim_activation, app_access, other</td></tr><tr><td>sentiment</td><td>positive, neutral, negative</td></tr><tr><td>urgency</td><td>routine, urgent</td></tr><tr><td>spam</td><td>spam, not_spam</td></tr></tbody></table></div>
+<p>The criteria in <code>_questions()</code> define each label. For example, network signal problems map to coverage. Data speed or quota problems map to mobile_data.</p>
+<h2>What happens to each item</h2>
+<ol class="steps">
+ <li>If the message is empty, add its ID to no_message and skip model classification.</li>
+ <li>Call <code>TypeSafeClient.system_one()</code> with the comment text and the cached question schema.</li>
+ <li>Check that every returned label is valid.</li>
+ <li>If the item is spam, add its ID to spam and skip the other count groups.</li>
+ <li>For other items, add one issue, one sentiment, one urgency, and one classified count.</li>
+</ol>
+<h2>Report response</h2>
+<pre data-lang="json"><code>{
+  &quot;data&quot;: {
+    &quot;total_customer_threads&quot;: 2,
+    &quot;classified_customer_threads&quot;: 1,
+    &quot;issues&quot;: {&quot;mobile_data&quot;: 1, &quot;coverage&quot;: 0, &quot;billing&quot;: 0, &quot;calls&quot;: 0,
+                &quot;top_ups&quot;: 0, &quot;sms&quot;: 0, &quot;sim_activation&quot;: 0, &quot;app_access&quot;: 0, &quot;other&quot;: 0},
+    &quot;sentiment&quot;: {&quot;positive&quot;: 0, &quot;neutral&quot;: 0, &quot;negative&quot;: 1},
+    &quot;urgency&quot;: {&quot;routine&quot;: 0, &quot;urgent&quot;: 1},
+    &quot;spam&quot;: {&quot;count&quot;: 0, &quot;comment_ids&quot;: []},
+    &quot;no_message&quot;: {&quot;count&quot;: 1, &quot;comment_ids&quot;: [&quot;COMMENT_ID&quot;]}
+  }
+}</code></pre>
+<p>Counts above are examples. The route wraps the result in <code>data</code>. Pydantic classes in <code>libs/comment_analyzer/models.py</code> define count fields and non-negative constraints.</p>
+<h2>Configuration</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Setting</th><th scope="col">Default in .env.example</th><th scope="col">Purpose</th></tr></thead><tbody><tr><td>COMMENT_ANALYZER_MODEL</td><td>tev1:0.8b</td><td>Ollama model name.</td></tr><tr><td>COMMENT_ANALYZER_BASE_URL</td><td>http://localhost:11434</td><td>Local Ollama API address.</td></tr><tr><td>COMMENT_ANALYZER_API_KEY</td><td>ollama</td><td>Client value for the local TypeSafe SDK.</td></tr></tbody></table></div>
+<p>ReportService creates CommentReport at module load with these settings. CommentReport uses a 120-second timeout by default.</p>
+<h2>Limits of the result</h2>
+<ul><li>The model classifies text. It does not verify the customer's account or service state.</li><li>The current endpoint loads all pages before it returns.</li><li>The report has no since, until, after, max_results, or date range input.</li><li>The route maps a CommentReportError to HTTP 502 COMMENT_REPORT_ERROR.</li></ul>
+<p>See the <a href="api-reference.html#comment-report">report endpoint</a> for the full path and response contract.</p>
+
+          <footer class="page-footer"><p>Written with ASD-STE100 Issue 9 as a guide. This site has not had a formal STE dictionary review.</p><a href="https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf" target="_blank" rel="noreferrer">ASD-STE100 Issue 9 ↗</a></footer>
+        </main>
+        <aside class="toc" aria-label="On this page"><p>On this page</p><nav id="page-toc"></nav></aside>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

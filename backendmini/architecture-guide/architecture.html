@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="See the folders, files, functions, models, and external services that form Backend Mini.">
+  <title>Architecture · Backend Mini docs</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
+</head>
+<body data-page="architecture">
+  <a class="skip-link" href="#doc-content">Skip to content</a>
+  <div class="site-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark">BM</span><span><strong>Backend Mini</strong><small>Project docs</small></span></a>
+      <div class="search-wrap">
+        <label class="sr-only" for="docs-search">Search pages and routes</label>
+        <input id="docs-search" type="search" placeholder="Search docs..." autocomplete="off" aria-controls="search-results">
+        <kbd>Ctrl K</kbd>
+        <div id="search-results" class="search-results" role="listbox" hidden></div>
+      </div>
+      <nav class="side-nav" id="side-nav" aria-label="Documentation"><p class="nav-group">Start here</p><a class="nav-link" data-search="Overview project fastapi meta graph api ollama stakeholders" href="index.html">Overview</a><a class="nav-link" data-search="For teams and stakeholders non-technical users limits report meanings" href="for-teams.html">For teams and stakeholders</a><p class="nav-group">Use the API</p><a class="nav-link" data-search="Getting started python uv env token page id ollama run docs" href="getting-started.html">Getting started</a><a class="nav-link" data-search="API reference routes endpoints posts comments replies report pagination" href="api-reference.html">API reference</a><p class="nav-group">Understand the code</p><a class="nav-link" data-search="Architecture folders files functions connections flow middleware" href="architecture.html" aria-current="page">Architecture</a><a class="nav-link" data-search="Graph API client GraphClient fields models pagination errors" href="graph-client.html">Graph API client</a><a class="nav-link" data-search="Comment report CommentReport TypeSafe Ollama DTO spam sentiment urgency issues" href="comment-report.html">Comment report</a><p class="nav-group">Build and maintain</p><a class="nav-link" data-search="Developer guide new endpoint function router service dto pydantic models" href="developer-guide.html">Developer guide</a><a class="nav-link" data-search="Code review cors duplicated request collection page dependency response model" href="code-review.html">Code review</a><a class="nav-link" data-search="PDFs and publishing pdf preview github pages documentation standard" href="resources.html">PDFs and publishing</a></nav>
+      <div class="sidebar-foot"><span>backendmini</span><span>v0.1.0</span></div>
+    </aside>
+    <button class="nav-scrim" id="nav-scrim" aria-label="Close navigation" hidden></button>
+    <div class="content-shell">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="menu-button" aria-label="Open navigation" aria-expanded="false"><span class="menu-glyph"></span></button>
+        <div class="breadcrumbs"><a href="index.html">Docs</a><span>/</span><span>Understand the code</span></div>
+        <div class="top-actions">
+          <a class="github-link" href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer" target="_blank" rel="noreferrer" aria-label="Open project on GitHub">GitHub ↗</a>
+          <label class="theme-control"><span class="sr-only">Color theme</span><select id="map-theme"><option value="light" selected>Light</option><option value="dark">Dark</option></select></label>
+        </div>
+      </header>
+      <div class="doc-layout">
+        <main class="doc-content" id="doc-content" tabindex="-1">
+          <p class="eyebrow">Understand the code</p>
+          <h1>Architecture</h1>
+          <p class="page-lead">See the folders, files, functions, models, and external services that form Backend Mini.</p>
+          
+<p>The app creates one GraphClient at startup. A route gets it from GraphClientDependency. The route passes it to its module service.</p>
+<section class="overview-root" data-explore-root>
+  <p class="instructions" data-explore-ui hidden>Focus or hover a component to trace its connections. Click or press Enter to pin it. Press Escape to reset the map.</p>
+  <div class="map">
+    <div class="controls" data-explore-ui hidden><fieldset><legend>Show connections</legend>
+      <label><input type="checkbox" data-filter="http" checked> HTTP</label>
+      <label><input type="checkbox" data-filter="python" checked> Python calls</label>
+      <label><input type="checkbox" data-filter="graph" checked> Meta Graph API</label>
+      <label><input type="checkbox" data-filter="model" checked> Decision model</label>
+    </fieldset><button type="button" data-reset>Reset map</button></div>
+    <div class="diagram-container"><svg viewBox="0 0 1280 376" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="backend-overview-title backend-overview-desc">
+<title id="backend-overview-title">Backendmini request architecture</title>
+<desc id="backend-overview-desc">Requests enter the FastAPI app, pass through feature routers and services, and call GraphClient for Meta data. The report service also calls CommentReport and Ollama.</desc>
+<defs><marker id="backend-overview-arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,7 3,0 6" fill="context-stroke"/></marker></defs>
+<g data-from="caller" data-to="app" data-kind="http"><path d="M 184 126 H 216" marker-end="url(#backend-overview-arrow)"/><text class="edge-label" x="200" y="118" text-anchor="middle">HTTP request</text></g>
+<g data-from="app" data-to="router" data-kind="python"><path d="M 372 126 H 404" marker-end="url(#backend-overview-arrow)"/><text class="edge-label" x="388" y="118" text-anchor="middle">mounts /api/v1</text></g>
+<g data-from="router" data-to="service" data-kind="python"><path d="M 560 126 H 592" marker-end="url(#backend-overview-arrow)"/><text class="edge-label" x="576" y="118" text-anchor="middle">calls</text></g>
+<g data-from="service" data-to="graph" data-kind="python"><path d="M 748 126 H 780" marker-end="url(#backend-overview-arrow)"/><text class="edge-label" x="764" y="118" text-anchor="middle">client.get_*()</text></g>
+<g data-from="graph" data-to="meta" data-kind="graph"><path d="M 936 126 H 968" marker-end="url(#backend-overview-arrow)"/><text class="edge-label" x="952" y="118" text-anchor="middle">versioned Graph API</text></g>
+<g data-from="service" data-to="report" data-kind="python"><path d="M 670 158 V 276" marker-end="url(#backend-overview-arrow)"/><text class="edge-label" x="700" y="222" text-anchor="middle">report route</text></g>
+<g data-from="report" data-to="ollama" data-kind="model"><path d="M 748 308 H 968" marker-end="url(#backend-overview-arrow)"/><text class="edge-label" x="858" y="300" text-anchor="middle">system_one()</text></g>
+<g data-node="caller" data-role="entry" aria-label="API caller"><rect class="node-box" x="28" y="94" width="156" height="64" rx="6"/><text class="name" x="40" y="121">API caller</text><text class="purpose" x="40" y="142">Postman / browser</text></g>
+<g data-node="app" data-role="service" aria-label="FastAPI app"><rect class="node-box" x="216" y="94" width="156" height="64" rx="6"/><text class="name" x="228" y="121">FastAPI app</text><text class="purpose" x="228" y="142">CORS · lifespan · errors</text></g>
+<g data-node="router" data-role="service" aria-label="Routers"><rect class="node-box" x="404" y="94" width="156" height="64" rx="6"/><text class="name" x="416" y="121">Routers</text><text class="purpose" x="416" y="142">posts · comments · reports</text></g>
+<g data-node="service" data-role="service" aria-label="Services"><rect class="node-box" x="592" y="94" width="156" height="64" rx="6"/><text class="name" x="604" y="121">Services</text><text class="purpose" x="604" y="142">feature coordination</text></g>
+<g data-node="graph" data-role="broker" aria-label="GraphClient"><rect class="node-box" x="780" y="94" width="156" height="64" rx="6"/><text class="name" x="792" y="121">GraphClient</text><text class="purpose" x="792" y="142">Meta requests · paging</text></g>
+<g data-node="meta" data-role="external" aria-label="Meta Graph API"><rect class="node-box" x="968" y="94" width="156" height="64" rx="6"/><text class="name" x="980" y="121">Meta Graph API</text><text class="purpose" x="980" y="142">Facebook Page data</text></g>
+<g data-node="report" data-role="service" aria-label="CommentReport"><rect class="node-box" x="592" y="276" width="156" height="64" rx="6"/><text class="name" x="604" y="303">CommentReport</text><text class="purpose" x="604" y="324">classification · totals</text></g>
+<g data-node="ollama" data-role="external" aria-label="Ollama"><rect class="node-box" x="968" y="276" width="156" height="64" rx="6"/><text class="name" x="980" y="303">Ollama</text><text class="purpose" x="980" y="324">TypeSafe decision model</text></g>
+</svg></div>
+    <p role="status" data-status data-explore-ui hidden data-overview="All connections are shown." data-none="No connection type is selected.">All connections are shown.</p>
+    <p class="overview-caption">Post and comment routes use GraphClient. The report route also calls CommentReport and Ollama.</p>
+  </div>
+  <dl class="component-details">
+    <div data-detail="caller"><dt>API caller</dt><dd>Postman, Swagger UI, or a client app sends an HTTP request.</dd></div>
+    <div data-detail="app"><dt>FastAPI app</dt><dd>Loads settings, creates the GraphClient, adds CORS middleware, and registers error handlers.</dd></div>
+    <div data-detail="router"><dt>Routers</dt><dd>Posts, comments, and reports use separate router modules.</dd></div>
+    <div data-detail="service"><dt>Services</dt><dd>Each service connects route functions to GraphClient or CommentReport.</dd></div>
+    <div data-detail="graph"><dt>GraphClient</dt><dd>Builds Meta requests, follows pagination, and validates returned JSON with Pydantic.</dd></div>
+    <div data-detail="meta"><dt>Meta Graph API</dt><dd>Returns Page, post, comment, and reply data.</dd></div>
+    <div data-detail="report"><dt>CommentReport</dt><dd>Classifies non-empty comment text and builds report counts.</dd></div>
+    <div data-detail="ollama"><dt>Ollama</dt><dd>Runs the configured local decision model.</dd></div>
+  </dl>
+</section>
+<script data-diagram-explore>
+    (() => {
+      if (new URLSearchParams(location.search).get('motion') === 'static' || document.documentElement.dataset.motion === 'static') return;
+
+      for (const root of document.querySelectorAll('[data-explore-root]')) {
+        const diagram = root.querySelector('svg');
+        const nodes = [...diagram.querySelectorAll('g[data-node]')];
+        const edges = [...diagram.querySelectorAll('g[data-from][data-to][data-kind]')];
+        const filters = [...root.querySelectorAll('input[data-filter]')];
+        const details = new Map([...root.querySelectorAll('[data-detail]')].map(detail => [detail.dataset.detail, detail]));
+        const status = root.querySelector('[data-status]');
+        let pinned = null;
+        let hovered = null;
+        let focused = null;
+
+        function render() {
+          const active = pinned || hovered || focused;
+          const kindEnabled = new Map(filters.map(filter => [filter.dataset.filter, filter.checked]));
+          const neighbors = new Set([active]);
+          for (const edge of edges) {
+            const { from, to, kind } = edge.dataset;
+            const visible = kindEnabled.get(kind) !== false;
+            const connected = from === active || to === active;
+            edge.classList.toggle('is-filtered', !visible);
+            edge.classList.toggle('is-dimmed', Boolean(active) && !connected);
+            if (visible && connected) {
+              neighbors.add(from);
+              neighbors.add(to);
+            }
+          }
+          for (const node of nodes) {
+            node.classList.toggle('is-dimmed', Boolean(active) && !neighbors.has(node.dataset.node));
+            node.setAttribute('aria-pressed', String(node.dataset.node === pinned));
+          }
+          for (const [id, detail] of details) detail.classList.toggle('is-selected', id === pinned);
+          if (status) {
+            const detail = details.get(pinned);
+            const selected = nodes.find(node => node.dataset.node === pinned);
+            const names = filters.filter(filter => filter.checked).map(filter => filter.labels[0]?.textContent.trim() || filter.dataset.filter);
+            const summary = names.length === filters.length ? status.dataset.overview : names.join(' · ') || status.dataset.none;
+            const message = [selected?.getAttribute('aria-label'), detail?.querySelector('dd')?.textContent, summary].filter(Boolean).join(' · ');
+            if (status.textContent !== message) status.textContent = message;
+          }
+        }
+
+        function reset() {
+          pinned = hovered = focused = null;
+          for (const filter of filters) filter.checked = true;
+          render();
+        }
+
+        diagram.setAttribute('role', 'group');
+        for (const node of nodes) {
+          const id = node.dataset.node;
+          node.setAttribute('role', 'button');
+          node.setAttribute('tabindex', '0');
+          node.addEventListener('pointerenter', event => {
+            if (event.pointerType === 'touch') return;
+            hovered = id;
+            render();
+          });
+          node.addEventListener('pointerleave', () => {
+            hovered = null;
+            render();
+          });
+          node.addEventListener('focus', () => {
+            hovered = null;
+            focused = id;
+            render();
+          });
+          node.addEventListener('blur', () => {
+            focused = null;
+            render();
+          });
+          function pin() {
+            pinned = id;
+            render();
+          }
+          node.addEventListener('click', pin);
+          node.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              pin();
+            }
+          });
+        }
+        diagram.addEventListener('click', event => {
+          if (!event.target.closest('[data-node]')) reset();
+        });
+        root.addEventListener('keydown', event => {
+          if (event.key === 'Escape') reset();
+        });
+        root.querySelector('[data-reset]')?.addEventListener('click', reset);
+        for (const filter of filters) filter.addEventListener('change', render);
+        for (const control of root.querySelectorAll('[data-explore-ui]')) control.hidden = false;
+        render();
+      }
+    })();
+  </script>
+<h2>Folder map</h2>
+<p>Routers handle HTTP input. Services connect routers to libraries. The libraries call Meta or the local decision model.</p>
+<pre data-lang="text"><code>backendmini/
+├── main.py                              # Starts uvicorn with host and port from config
+├── .env.example                         # Example settings. Copy to .env
+├── app/
+│   ├── main.py                          # Creates FastAPI app and lifespan
+│   ├── core/
+│   │   ├── config.py                    # Reads environment settings
+│   │   ├── dependencies.py               # Provides GraphClientDependency
+│   │   ├── exceptions.py                 # App and client exception imports
+│   │   ├── exception_handlers.py         # Maps errors to HTTP JSON responses
+│   │   └── logging.py                    # Configures logging
+│   ├── api/
+│   │   ├── tags.py                       # OpenAPI tag descriptions
+│   │   └── v1/router.py                  # Registers feature routers under /api/v1
+│   ├── shared/
+│   │   ├── schemas.py                    # Shared request, response, error DTOs
+│   │   ├── dtos.py                       # Shared DTO definitions
+│   │   └── types.py                      # Shared annotated types
+│   └── modules/
+│       ├── posts/{router,service}.py      # Post and Page routes and service
+│       ├── comments/{router,service}.py   # Comment, reply, and thread routes
+│       └── report/{router,service}.py     # Post comment report route
+├── libs/
+│   ├── meta_graph_client/
+│   │   ├── client.py                     # GraphClient methods and HTTP handling
+│   │   ├── models.py                     # Meta Pydantic models and page envelopes
+│   │   └── exceptions.py                 # Typed Graph client errors
+│   └── comment_analyzer/
+│       ├── report.py                     # CommentReport and model calls
+│       └── models.py                     # Report count DTOs
+├── docs/                                 # Supplied PDF and Word guides
+└── architecture-guide/                   # This static documentation site</code></pre>
+<h2>How the files connect</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Step</th><th scope="col">File or function</th><th scope="col">What it does</th></tr></thead><tbody><tr><td>1</td><td>main.py → app/main.py</td><td>Starts the app or creates the FastAPI application.</td></tr><tr><td>2</td><td>app/core/config.py</td><td>Loads Page ID, Page token, Graph version, page size, and model settings.</td></tr><tr><td>3</td><td>app/main.py lifespan</td><td>Creates GraphClient and validates the token with Meta's /me endpoint.</td></tr><tr><td>4</td><td>app/api/v1/router.py</td><td>Adds the posts, comments, and report routers under /api/v1.</td></tr><tr><td>5</td><td>app/core/dependencies.py · get_graph_client()</td><td>Provides the app's shared GraphClient to route functions.</td></tr><tr><td>6</td><td>module router.py</td><td>Validates HTTP parameters, receives the client dependency, and calls the matching service.</td></tr><tr><td>7</td><td>module service.py</td><td>Calls a GraphClient method or the report class.</td></tr><tr><td>8</td><td>libs/meta_graph_client/client.py</td><td>Calls Meta and converts response data to typed models.</td></tr><tr><td>9</td><td>app/core/exception_handlers.py</td><td>Converts known exceptions to HTTP status codes and JSON.</td></tr></tbody></table></div>
+<h2>Example: read posts</h2>
+<p>The posts route calls PostService. PostService calls GraphClient. GraphClient requests Page posts and returns FBPostPage.</p>
+<ul><li><a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/app/modules/posts/router.py" target="_blank" rel="noreferrer">posts/router.py · get_posts()</a></li><li><a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/app/modules/posts/service.py" target="_blank" rel="noreferrer">posts/service.py · PostService.get_all_posts()</a></li><li><a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/libs/meta_graph_client/client.py" target="_blank" rel="noreferrer">meta_graph_client/client.py · GraphClient.get_all_posts()</a></li><li><a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/libs/meta_graph_client/models.py" target="_blank" rel="noreferrer">meta_graph_client/models.py · FBPost and FBPostPage</a></li><li><a href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer/blob/main/app/modules/posts/models/schemas.py" target="_blank" rel="noreferrer">posts/models/schemas.py · PostPageResponseDTO</a></li></ul>
+<h2>Middleware and errors</h2>
+<p>The app adds CORS middleware. It controls which browser origins can call the service. The current app allows GET requests only.</p>
+<p>GraphClient raises typed exceptions. The registered handlers return JSON error objects. See <a href="code-review.html">Code review</a> for current findings.</p>
+<h2>Data storage</h2>
+<p>The current app code does not connect to a database. The app reads Meta data, returns it, and creates a report in memory.</p>
+
+          <footer class="page-footer"><p>Written with ASD-STE100 Issue 9 as a guide. This site has not had a formal STE dictionary review.</p><a href="https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf" target="_blank" rel="noreferrer">ASD-STE100 Issue 9 ↗</a></footer>
+        </main>
+        <aside class="toc" aria-label="On this page"><p>On this page</p><nav id="page-toc"></nav></aside>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

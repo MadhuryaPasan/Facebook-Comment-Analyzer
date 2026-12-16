@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Current implementation findings with impact and suggested follow-up.">
+  <title>Code review · Backend Mini docs</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
+</head>
+<body data-page="review">
+  <a class="skip-link" href="#doc-content">Skip to content</a>
+  <div class="site-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark">BM</span><span><strong>Backend Mini</strong><small>Project docs</small></span></a>
+      <div class="search-wrap">
+        <label class="sr-only" for="docs-search">Search pages and routes</label>
+        <input id="docs-search" type="search" placeholder="Search docs..." autocomplete="off" aria-controls="search-results">
+        <kbd>Ctrl K</kbd>
+        <div id="search-results" class="search-results" role="listbox" hidden></div>
+      </div>
+      <nav class="side-nav" id="side-nav" aria-label="Documentation"><p class="nav-group">Start here</p><a class="nav-link" data-search="Overview project fastapi meta graph api ollama stakeholders" href="index.html">Overview</a><a class="nav-link" data-search="For teams and stakeholders non-technical users limits report meanings" href="for-teams.html">For teams and stakeholders</a><p class="nav-group">Use the API</p><a class="nav-link" data-search="Getting started python uv env token page id ollama run docs" href="getting-started.html">Getting started</a><a class="nav-link" data-search="API reference routes endpoints posts comments replies report pagination" href="api-reference.html">API reference</a><p class="nav-group">Understand the code</p><a class="nav-link" data-search="Architecture folders files functions connections flow middleware" href="architecture.html">Architecture</a><a class="nav-link" data-search="Graph API client GraphClient fields models pagination errors" href="graph-client.html">Graph API client</a><a class="nav-link" data-search="Comment report CommentReport TypeSafe Ollama DTO spam sentiment urgency issues" href="comment-report.html">Comment report</a><p class="nav-group">Build and maintain</p><a class="nav-link" data-search="Developer guide new endpoint function router service dto pydantic models" href="developer-guide.html">Developer guide</a><a class="nav-link" data-search="Code review cors duplicated request collection page dependency response model" href="code-review.html" aria-current="page">Code review</a><a class="nav-link" data-search="PDFs and publishing pdf preview github pages documentation standard" href="resources.html">PDFs and publishing</a></nav>
+      <div class="sidebar-foot"><span>backendmini</span><span>v0.1.0</span></div>
+    </aside>
+    <button class="nav-scrim" id="nav-scrim" aria-label="Close navigation" hidden></button>
+    <div class="content-shell">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="menu-button" aria-label="Open navigation" aria-expanded="false"><span class="menu-glyph"></span></button>
+        <div class="breadcrumbs"><a href="index.html">Docs</a><span>/</span><span>Build and maintain</span></div>
+        <div class="top-actions">
+          <a class="github-link" href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer" target="_blank" rel="noreferrer" aria-label="Open project on GitHub">GitHub ↗</a>
+          <label class="theme-control"><span class="sr-only">Color theme</span><select id="map-theme"><option value="light" selected>Light</option><option value="dark">Dark</option></select></label>
+        </div>
+      </header>
+      <div class="doc-layout">
+        <main class="doc-content" id="doc-content" tabindex="-1">
+          <p class="eyebrow">Build and maintain</p>
+          <h1>Code review</h1>
+          <p class="page-lead">Current implementation findings with impact and suggested follow-up.</p>
+          
+<p>This page records issues found in the current source. It does not change backend code. Re-check each item when the code changes.</p>
+<h2>Findings</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Priority</th><th scope="col">File</th><th scope="col">Finding</th><th scope="col">Effect</th><th scope="col">Suggested action</th></tr></thead><tbody><tr><td>High</td><td>app/main.py · CORS setup</td><td>CORS allows only GET. The API also defines POST and DELETE routes.</td><td>Browser clients on another origin may fail preflight when creating or deleting a reply.</td><td>Add only the required methods, such as GET, POST, DELETE, and OPTIONS, or use a tested middleware setup.</td></tr><tr><td>High</td><td>app/core/dependencies.py</td><td>The dependency returns app.state.graph_client without checking its type. Startup can store a GraphClientError object there if validation fails.</td><td>A route can receive an exception object where a GraphClient is expected. FastAPI then returns a generic 500 instead of a clear readiness or configuration response.</td><td>Check that the state contains GraphClient. Otherwise raise a controlled 503 error.</td></tr><tr><td>Medium</td><td>libs/meta_graph_client/client.py · _request_collection_page</td><td>The method is defined twice, around lines 780 and 816.</td><td>The second definition replaces the first when Python loads the class. Future edits to the first copy have no effect.</td><td>Keep one method definition and remove the duplicate after comparing both bodies.</td></tr><tr><td>Medium</td><td>app/modules/posts/router.py and app/modules/comments/router.py</td><td>The single post and single comment routes do not declare response_model or return type annotations.</td><td>OpenAPI cannot show the same validated response contract as the other routes.</td><td>Add FBPost and FBComment response models and return annotations.</td></tr><tr><td>Medium</td><td>app/main.py · CORS</td><td>Origins come from configuration, but the default allows only localhost frontends on port 3000.</td><td>A frontend from another origin needs an explicit CORS_ORIGINS value.</td><td>Document the required origin and keep the allowlist narrow.</td></tr><tr><td>Review</td><td>pyproject.toml</td><td>The dependency list includes database packages, while current app and library code does not use a database.</td><td>The install set can make the service look as if it has a database feature.</td><td>Confirm whether these packages are needed by another tool. Remove unused packages only after checking project usage.</td></tr><tr><td>Review</td><td>API routes</td><td>Routes do not require caller authentication.</td><td>Anyone who can reach the service can use its configured Page token through the API, including routes that create or delete comments.</td><td>Restrict network access or add authentication and authorization before exposing the service beyond a trusted environment.</td></tr><tr><td>Review</td><td>app/modules/report/service.py</td><td>The report endpoint reads all comments and replies and then classifies them one by one.</td><td>Large posts can take a long time and call the local model many times in one request.</td><td>Measure real response times. Consider an explicit cap, background job, or progress stream if needed.</td></tr></tbody></table></div>
+<h2>How the error path works</h2>
+<svg class="error-flow" viewBox="0 0 960 156" role="img" aria-labelledby="error-flow-title error-flow-desc" xmlns="http://www.w3.org/2000/svg">
+ <title id="error-flow-title">Meta error response path</title>
+ <desc id="error-flow-desc">GraphClient turns a Meta error into a typed exception. FastAPI maps the exception to a status and JSON error body.</desc>
+ <defs><marker id="error-arrow" markerWidth="8" markerHeight="7" refX="7" refY="3.5" orient="auto"><path d="M0 0L8 3.5L0 7Z" fill="#7a8492"/></marker></defs>
+ <g fill="var(--paper)" stroke="var(--rule-strong)" stroke-width="1.5">
+  <rect x="16" y="44" width="190" height="64" rx="5"/><rect x="270" y="44" width="190" height="64" rx="5"/><rect x="524" y="44" width="190" height="64" rx="5"/><rect x="778" y="44" width="166" height="64" rx="5"/>
+ </g>
+ <g fill="var(--ink)" font-family="system-ui,sans-serif" font-size="13" font-weight="600" text-anchor="middle">
+  <text x="111" y="70">Meta Graph API</text><text x="365" y="70">GraphClient</text><text x="619" y="70">FastAPI handler</text><text x="861" y="70">HTTP JSON</text>
+ </g>
+ <g fill="var(--muted)" font-family="monospace" font-size="10" text-anchor="middle">
+  <text x="111" y="89">error body</text><text x="365" y="89">typed exception</text><text x="619" y="89">status + error code</text><text x="861" y="89">error object</text>
+ </g>
+ <g fill="none" stroke="#7a8492" stroke-width="1.5" marker-end="url(#error-arrow)"><path d="M206 76H260"/><path d="M460 76H514"/><path d="M714 76H768"/></g>
+</svg>
+<ol class="steps">
+ <li>GraphClient raises a typed GraphClientError subclass.</li>
+ <li>FastAPI runs the registered handler from <code>app/core/exception_handlers.py</code>.</li>
+ <li>The handler returns an HTTP status and an <code>error</code> JSON object.</li>
+ <li>ReportService errors are wrapped by the report route as HTTP 502 <code>COMMENT_REPORT_ERROR</code>.</li>
+ <li>FastAPI validation errors use its default HTTP 422 response shape.</li>
+</ol>
+<h2>Review boundary</h2>
+<p>The review covers the files in this repository at the time this page was written. It is not a security audit. Test authorization and error behavior before deployment.</p>
+<p>Open <a href="../docs/Facebook%20Comment%20Analyzer%20API%20Guide.pdf">the API PDF</a> for its original user guide. The source code is the authority for the current implementation.</p>
+
+          <footer class="page-footer"><p>Written with ASD-STE100 Issue 9 as a guide. This site has not had a formal STE dictionary review.</p><a href="https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf" target="_blank" rel="noreferrer">ASD-STE100 Issue 9 ↗</a></footer>
+        </main>
+        <aside class="toc" aria-label="On this page"><p>On this page</p><nav id="page-toc"></nav></aside>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

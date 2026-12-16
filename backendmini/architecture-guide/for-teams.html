@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="What the backend does, what the report counts, and what a caller should know.">
+  <title>For teams and stakeholders · Backend Mini docs</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
+</head>
+<body data-page="audiences">
+  <a class="skip-link" href="#doc-content">Skip to content</a>
+  <div class="site-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark">BM</span><span><strong>Backend Mini</strong><small>Project docs</small></span></a>
+      <div class="search-wrap">
+        <label class="sr-only" for="docs-search">Search pages and routes</label>
+        <input id="docs-search" type="search" placeholder="Search docs..." autocomplete="off" aria-controls="search-results">
+        <kbd>Ctrl K</kbd>
+        <div id="search-results" class="search-results" role="listbox" hidden></div>
+      </div>
+      <nav class="side-nav" id="side-nav" aria-label="Documentation"><p class="nav-group">Start here</p><a class="nav-link" data-search="Overview project fastapi meta graph api ollama stakeholders" href="index.html">Overview</a><a class="nav-link" data-search="For teams and stakeholders non-technical users limits report meanings" href="for-teams.html" aria-current="page">For teams and stakeholders</a><p class="nav-group">Use the API</p><a class="nav-link" data-search="Getting started python uv env token page id ollama run docs" href="getting-started.html">Getting started</a><a class="nav-link" data-search="API reference routes endpoints posts comments replies report pagination" href="api-reference.html">API reference</a><p class="nav-group">Understand the code</p><a class="nav-link" data-search="Architecture folders files functions connections flow middleware" href="architecture.html">Architecture</a><a class="nav-link" data-search="Graph API client GraphClient fields models pagination errors" href="graph-client.html">Graph API client</a><a class="nav-link" data-search="Comment report CommentReport TypeSafe Ollama DTO spam sentiment urgency issues" href="comment-report.html">Comment report</a><p class="nav-group">Build and maintain</p><a class="nav-link" data-search="Developer guide new endpoint function router service dto pydantic models" href="developer-guide.html">Developer guide</a><a class="nav-link" data-search="Code review cors duplicated request collection page dependency response model" href="code-review.html">Code review</a><a class="nav-link" data-search="PDFs and publishing pdf preview github pages documentation standard" href="resources.html">PDFs and publishing</a></nav>
+      <div class="sidebar-foot"><span>backendmini</span><span>v0.1.0</span></div>
+    </aside>
+    <button class="nav-scrim" id="nav-scrim" aria-label="Close navigation" hidden></button>
+    <div class="content-shell">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="menu-button" aria-label="Open navigation" aria-expanded="false"><span class="menu-glyph"></span></button>
+        <div class="breadcrumbs"><a href="index.html">Docs</a><span>/</span><span>Start here</span></div>
+        <div class="top-actions">
+          <a class="github-link" href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer" target="_blank" rel="noreferrer" aria-label="Open project on GitHub">GitHub ↗</a>
+          <label class="theme-control"><span class="sr-only">Color theme</span><select id="map-theme"><option value="light" selected>Light</option><option value="dark">Dark</option></select></label>
+        </div>
+      </header>
+      <div class="doc-layout">
+        <main class="doc-content" id="doc-content" tabindex="-1">
+          <p class="eyebrow">Start here</p>
+          <h1>For teams and stakeholders</h1>
+          <p class="page-lead">What the backend does, what the report counts, and what a caller should know.</p>
+          
+<h2>What this service does</h2>
+<p>The service reads Facebook Page content through Meta Graph API. It returns that content as JSON.</p>
+<p>A report request reads comments and replies for one post. A local decision model assigns an issue, sentiment, urgency, and spam label to each message.</p>
+<h2>For a non-technical reader</h2>
+<ol class="steps">
+  <li>A caller gives the API a Page post ID.</li>
+  <li>The backend asks Meta for the post comments and replies.</li>
+  <li>The local model reviews each non-empty message.</li>
+  <li>The backend returns counts and IDs. It does not save them in a database.</li>
+</ol>
+<h2>What the report means</h2>
+<ul>
+  <li><code>issues</code> counts the main topic for each classified message.</li>
+  <li><code>sentiment</code> counts positive, neutral, and negative tone.</li>
+  <li><code>urgency</code> counts routine and urgent messages.</li>
+  <li><code>spam</code> lists IDs that the model classifies as spam.</li>
+  <li><code>no_message</code> lists IDs with no text. The model does not classify these items.</li>
+</ul>
+<div class="warning"><p class="note-title">Review model results</p><p>The model gives a classification. It does not confirm a customer identity or verify an outage. A person must review important decisions.</p></div>
+<h2>Important count detail</h2>
+<p>The report requests a flat list. A comment and each reply are separate list items. Therefore, <code>total_customer_threads</code> counts returned comment and reply records. It does not count only top-level threads.</p>
+<p><code>classified_customer_threads</code> counts non-empty items that are not spam. Spam and no-message items do not increase issue, sentiment, urgency, or classified counts.</p>
+<h2>For API clients</h2>
+<p>Use the paths in the <a href="api-reference.html">API reference</a>. Use the returned <code>next_cursor</code> as <code>after</code> when you request another page. Use <code>get_all=true</code> when you want the client to follow Meta pages.</p>
+<div class="warning"><p class="note-title">Caller access</p><p>The current routes do not require caller authentication. The backend uses its configured Page token for each Meta request. Keep the service private until you add an access-control layer.</p></div>
+<h2>For stakeholders</h2>
+<p>This service can summarize public or accessible Page feedback. It can help a team find common topics and urgent comments. It is not a ticket system, CRM, customer database, or automatic decision system.</p>
+<h2>Terms</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Term</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>Page access token</td><td>A credential that lets the app call Meta for a selected Page.</td></tr><tr><td>Graph API</td><td>Meta's HTTP API for Page, post, comment, and reply data.</td></tr><tr><td>Cursor</td><td>A value from Meta that marks where the next page starts.</td></tr><tr><td>Flat replies</td><td>Comments and replies in one list. Each reply keeps its parent ID.</td></tr><tr><td>Nested replies</td><td>Replies stored in each parent comment's replies field.</td></tr><tr><td>DTO</td><td>A Pydantic model that defines the API input or output shape.</td></tr></tbody></table></div>
+
+          <footer class="page-footer"><p>Written with ASD-STE100 Issue 9 as a guide. This site has not had a formal STE dictionary review.</p><a href="https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf" target="_blank" rel="noreferrer">ASD-STE100 Issue 9 ↗</a></footer>
+        </main>
+        <aside class="toc" aria-label="On this page"><p>On this page</p><nav id="page-toc"></nav></aside>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

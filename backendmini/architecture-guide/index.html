@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A practical guide to the FastAPI service, Meta Graph API client, endpoints, and report.">
+  <title>Backend Mini documentation · Backend Mini docs</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
+</head>
+<body data-page="index">
+  <a class="skip-link" href="#doc-content">Skip to content</a>
+  <div class="site-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark">BM</span><span><strong>Backend Mini</strong><small>Project docs</small></span></a>
+      <div class="search-wrap">
+        <label class="sr-only" for="docs-search">Search pages and routes</label>
+        <input id="docs-search" type="search" placeholder="Search docs..." autocomplete="off" aria-controls="search-results">
+        <kbd>Ctrl K</kbd>
+        <div id="search-results" class="search-results" role="listbox" hidden></div>
+      </div>
+      <nav class="side-nav" id="side-nav" aria-label="Documentation"><p class="nav-group">Start here</p><a class="nav-link" data-search="Overview project fastapi meta graph api ollama stakeholders" href="index.html" aria-current="page">Overview</a><a class="nav-link" data-search="For teams and stakeholders non-technical users limits report meanings" href="for-teams.html">For teams and stakeholders</a><p class="nav-group">Use the API</p><a class="nav-link" data-search="Getting started python uv env token page id ollama run docs" href="getting-started.html">Getting started</a><a class="nav-link" data-search="API reference routes endpoints posts comments replies report pagination" href="api-reference.html">API reference</a><p class="nav-group">Understand the code</p><a class="nav-link" data-search="Architecture folders files functions connections flow middleware" href="architecture.html">Architecture</a><a class="nav-link" data-search="Graph API client GraphClient fields models pagination errors" href="graph-client.html">Graph API client</a><a class="nav-link" data-search="Comment report CommentReport TypeSafe Ollama DTO spam sentiment urgency issues" href="comment-report.html">Comment report</a><p class="nav-group">Build and maintain</p><a class="nav-link" data-search="Developer guide new endpoint function router service dto pydantic models" href="developer-guide.html">Developer guide</a><a class="nav-link" data-search="Code review cors duplicated request collection page dependency response model" href="code-review.html">Code review</a><a class="nav-link" data-search="PDFs and publishing pdf preview github pages documentation standard" href="resources.html">PDFs and publishing</a></nav>
+      <div class="sidebar-foot"><span>backendmini</span><span>v0.1.0</span></div>
+    </aside>
+    <button class="nav-scrim" id="nav-scrim" aria-label="Close navigation" hidden></button>
+    <div class="content-shell">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="menu-button" aria-label="Open navigation" aria-expanded="false"><span class="menu-glyph"></span></button>
+        <div class="breadcrumbs"><a href="index.html">Docs</a><span>/</span><span>Project guide</span></div>
+        <div class="top-actions">
+          <a class="github-link" href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer" target="_blank" rel="noreferrer" aria-label="Open project on GitHub">GitHub ↗</a>
+          <label class="theme-control"><span class="sr-only">Color theme</span><select id="map-theme"><option value="light" selected>Light</option><option value="dark">Dark</option></select></label>
+        </div>
+      </header>
+      <div class="doc-layout">
+        <main class="doc-content" id="doc-content" tabindex="-1">
+          <p class="eyebrow">Project guide</p>
+          <h1>Backend Mini documentation</h1>
+          <p class="page-lead">A practical guide to the FastAPI service, Meta Graph API client, endpoints, and report.</p>
+          
+<div class="pill-row"><span class="pill">FastAPI</span><span class="pill">Meta Graph API</span><span class="pill">Pydantic</span><span class="pill">Ollama</span><span class="pill">No database code</span></div>
+<p>Backend Mini provides an API for one configured Facebook Page. It reads posts, comments, and replies from Meta. It can also create or delete replies and build comment reports.</p>
+<p>The report endpoint uses a local Ollama decision model. The service returns counts and comment IDs. It does not store report data.</p>
+<div class="note"><p class="note-title">Current scope</p><p>This backend does not connect to a database. It uses a Page access token from its environment. The API routes do not check the identity of the caller.</p></div>
+<h2>Choose a guide</h2>
+<div class="card-grid">
+  <a class="card card-link" href="for-teams.html"><strong>For teams and stakeholders</strong><span>What the API and report do. What they do not do.</span></a>
+  <a class="card card-link" href="getting-started.html"><strong>Getting started</strong><span>Set the Page token, start the backend, and open Swagger UI.</span></a>
+  <a class="card card-link" href="api-reference.html"><strong>API reference</strong><span>Request paths, parameters, examples, responses, and route flows.</span></a>
+  <a class="card card-link" href="architecture.html"><strong>Architecture</strong><span>See how folders, files, functions, and models connect.</span></a>
+  <a class="card card-link" href="graph-client.html"><strong>Graph API client</strong><span>Learn how GraphClient builds requests and handles paging.</span></a>
+  <a class="card card-link" href="comment-report.html"><strong>Comment report</strong><span>See how CommentReport classifies text and builds counts.</span></a>
+  <a class="card card-link" href="developer-guide.html"><strong>Developer guide</strong><span>Add an endpoint, a Graph method, or a response field.</span></a>
+  <a class="card card-link" href="code-review.html"><strong>Code review</strong><span>Read the current implementation findings and suggested fixes.</span></a>
+</div>
+<h2>Request flow</h2>
+<ol class="steps">
+  <li>FastAPI validates the path, query values, or request body.</li>
+  <li>The router calls a service in the matching module.</li>
+  <li>The service calls GraphClient or CommentReport.</li>
+  <li>The library converts the result to Pydantic models. FastAPI returns JSON.</li>
+</ol>
+<h2>Key facts</h2>
+<ul>
+  <li>Meta credentials and model settings come from <code>.env</code>.</li>
+  <li>The default Page request size is 100. The posts route uses 25 when the caller omits <code>pagination_size</code>.</li>
+  <li>The report endpoint reads all comments and replies for one post. It does not accept a date range.</li>
+  <li>The project dependency file contains database packages, but the current app and library modules do not import or use them.</li>
+</ul>
+<p>Open <a href="resources.html">PDFs and publishing</a> to preview the supplied guides and learn how to publish this site.</p>
+
+          <footer class="page-footer"><p>Written with ASD-STE100 Issue 9 as a guide. This site has not had a formal STE dictionary review.</p><a href="https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf" target="_blank" rel="noreferrer">ASD-STE100 Issue 9 ↗</a></footer>
+        </main>
+        <aside class="toc" aria-label="On this page"><p>On this page</p><nav id="page-toc"></nav></aside>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

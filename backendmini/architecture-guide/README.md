@@ -8,6 +8,10 @@ Open `index.html` in a browser. The site generator copies the PDF files into `as
 
 ## Pages
 
+- `documentation-map.html`: tutorials, how-to guides, reference, and explanations
+- `c4.html`: system context, application, component, and code views
+- `openapi.html`: live API reference and downloadable schema
+
 - `for-teams.html`: service scope and report meanings
 - `getting-started.html`: Page token, environment, Ollama, and startup steps
 - `api-reference.html`: routes, parameters, examples, response models, errors, and request flows
@@ -24,6 +28,14 @@ Open `index.html` in a browser. The site generator copies the PDF files into `as
 
 ```powershell
 python build_site.py
+```
+
+The new page content and overview diagram are in `documentation_pages.py`.
+
+After a route or model changes, export the current OpenAPI schema from the repository root.
+
+```powershell
+uv run --project backendmini python backendmini/architecture-guide/export_openapi.py
 ```
 
 Check the generated pages and links before you commit them. Update the site when the backend routes, models, or behavior change.

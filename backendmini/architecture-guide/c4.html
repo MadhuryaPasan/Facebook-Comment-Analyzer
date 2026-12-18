@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="See the system and its components at three levels.">
+  <title>C4 architecture diagrams · Backend Mini docs</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
+</head>
+<body data-page="c4">
+  <a class="skip-link" href="#doc-content">Skip to content</a>
+  <div class="site-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark">BM</span><span><strong>Backend Mini</strong><small>Project docs</small></span></a>
+      <div class="search-wrap">
+        <label class="sr-only" for="docs-search">Search pages and routes</label>
+        <input id="docs-search" type="search" placeholder="Search docs..." autocomplete="off" aria-controls="search-results">
+        <kbd>Ctrl K</kbd>
+        <div id="search-results" class="search-results" role="listbox" hidden></div>
+      </div>
+      <nav class="side-nav" id="side-nav" aria-label="Documentation"><p class="nav-group">Start here</p><a class="nav-link" data-search="Overview project fastapi meta graph api ollama stakeholders" href="index.html">Overview</a><a class="nav-link" data-search="For teams and stakeholders non-technical users limits report meanings" href="for-teams.html">For teams and stakeholders</a><a class="nav-link" data-search="Documentation map diataxis tutorial how-to reference explanation" href="documentation-map.html">Documentation map</a><p class="nav-group">Use the API</p><a class="nav-link" data-search="Getting started python uv env token page id ollama run docs" href="getting-started.html">Getting started</a><a class="nav-link" data-search="API reference routes endpoints posts comments replies report pagination" href="api-reference.html">API reference</a><a class="nav-link" data-search="OpenAPI guide swagger redoc schema openapi json fastapi" href="openapi.html">OpenAPI guide</a><p class="nav-group">Understand the code</p><a class="nav-link" data-search="Architecture folders files functions connections flow middleware" href="architecture.html">Architecture</a><a class="nav-link" data-search="C4 diagrams architecture context container component diagrams" href="c4.html" aria-current="page">C4 diagrams</a><a class="nav-link" data-search="Graph API client GraphClient fields models pagination errors" href="graph-client.html">Graph API client</a><a class="nav-link" data-search="Comment report CommentReport TypeSafe Ollama DTO spam sentiment urgency issues" href="comment-report.html">Comment report</a><p class="nav-group">Build and maintain</p><a class="nav-link" data-search="Developer guide new endpoint function router service dto pydantic models" href="developer-guide.html">Developer guide</a><a class="nav-link" data-search="Code review cors duplicated request collection page dependency response model" href="code-review.html">Code review</a><a class="nav-link" data-search="PDFs and publishing pdf preview github pages documentation standard" href="resources.html">PDFs and publishing</a></nav>
+      <div class="sidebar-foot"><span>backendmini</span><span>v0.1.0</span></div>
+    </aside>
+    <button class="nav-scrim" id="nav-scrim" aria-label="Close navigation" hidden></button>
+    <div class="content-shell">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="menu-button" aria-label="Open navigation" aria-expanded="false"><span class="menu-glyph"></span></button>
+        <div class="breadcrumbs"><a href="index.html">Docs</a><span>/</span><span>Understand the code</span></div>
+        <div class="top-actions">
+          <a class="github-link" href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer" target="_blank" rel="noreferrer" aria-label="Open project on GitHub">GitHub ↗</a>
+          <label class="theme-control"><span class="sr-only">Color theme</span><select id="map-theme"><option value="light" selected>Light</option><option value="dark">Dark</option></select></label>
+        </div>
+      </header>
+      <div class="doc-layout">
+        <main class="doc-content" id="doc-content" tabindex="-1">
+          <p class="eyebrow">Understand the code</p>
+          <h1>C4 architecture diagrams</h1>
+          <p class="page-lead">See the system and its components at three levels.</p>
+          
+<h2>Read the diagrams</h2>
+<p>These diagrams use the C4 approach. Each view shows the system at a different level. Arrows describe the main direction of a call.</p>
+<h2>System context</h2>
+<p>The backend serves API callers. It requests Facebook data from Meta and sends comment text to the configured Ollama model for reports.</p>
+<figure class="c4-figure"><figcaption>API access</figcaption><div class="c4-row"><div class="c4-box"><strong>API caller</strong><small>Person or client app</small></div><div class="c4-link"><span>HTTP</span><b aria-hidden="true">→</b></div><div class="c4-box"><strong>Backend Mini</strong><small>Facebook comment analysis</small></div></div></figure><figure class="c4-figure"><figcaption>Facebook data</figcaption><div class="c4-row"><div class="c4-box"><strong>Backend Mini</strong><small>Requests Page data</small></div><div class="c4-link"><span>Graph API</span><b aria-hidden="true">→</b></div><div class="c4-box"><strong>Meta Graph API</strong><small>External system</small></div></div></figure><figure class="c4-figure"><figcaption>Report classification</figcaption><div class="c4-row"><div class="c4-box"><strong>Backend Mini</strong><small>Sends comment text</small></div><div class="c4-link"><span>Model request</span><b aria-hidden="true">→</b></div><div class="c4-box"><strong>Ollama</strong><small>Runs the decision model</small></div></div></figure>
+<h2>Container view</h2>
+<p>The FastAPI application is the runnable backend. GraphClient and CommentReport are Python libraries inside the application.</p>
+<figure class="c4-figure"><figcaption>Application</figcaption><div class="c4-row"><div class="c4-box"><strong>API caller</strong><small>HTTP client</small></div><div class="c4-link"><span>HTTP</span><b aria-hidden="true">→</b></div><div class="c4-box"><strong>Backend Mini</strong><small>Python / FastAPI</small></div></div></figure><figure class="c4-figure"><figcaption>Facebook data</figcaption><div class="c4-row"><div class="c4-box"><strong>Backend Mini</strong><small>Python application</small></div><div class="c4-link"><span>Graph requests</span><b aria-hidden="true">→</b></div><div class="c4-box"><strong>Meta Graph API</strong><small>Facebook data</small></div></div></figure><figure class="c4-figure"><figcaption>Model calls</figcaption><div class="c4-row"><div class="c4-box"><strong>Backend Mini</strong><small>Python application</small></div><div class="c4-link"><span>Model requests</span><b aria-hidden="true">→</b></div><div class="c4-box"><strong>Ollama</strong><small>Local model server</small></div></div></figure>
+<h2>Component view</h2>
+<p>Feature routers call services. Services use the Graph client for Meta data. The report service also uses CommentReport.</p>
+<figure class="c4-figure"><figcaption>Post and comment data</figcaption><div class="c4-row"><div class="c4-box"><strong>Feature router</strong><small>app/modules/*/router.py</small></div><div class="c4-link"><span>calls</span><b aria-hidden="true">→</b></div><div class="c4-box"><strong>Feature service</strong><small>app/modules/*/service.py</small></div><div class="c4-link"><span>calls</span><b aria-hidden="true">→</b></div><div class="c4-box"><strong>GraphClient</strong><small>libs/meta_graph_client/client.py</small></div></div></figure><figure class="c4-figure"><figcaption>Report processing</figcaption><div class="c4-row"><div class="c4-box"><strong>Report router</strong><small>app/modules/report/router.py</small></div><div class="c4-link"><span>calls</span><b aria-hidden="true">→</b></div><div class="c4-box"><strong>ReportService</strong><small>app/modules/report/service.py</small></div><div class="c4-link"><span>calls</span><b aria-hidden="true">→</b></div><div class="c4-box"><strong>CommentReport</strong><small>libs/comment_analyzer/report.py</small></div></div></figure>
+<h2>Code view</h2>
+<p>For posts, the router passes the shared client to <code>PostService.get_all_posts()</code>. The service calls <code>GraphClient.get_all_posts()</code>. The response uses <code>PostPageResponseDTO</code>, which extends <code>FBPostPage</code>.</p>
+<figure class="c4-figure"><figcaption>Post request calls</figcaption><div class="c4-row"><div class="c4-box"><strong>get_posts()</strong><small>app/modules/posts/router.py</small></div><div class="c4-link"><span>calls</span><b aria-hidden="true">→</b></div><div class="c4-box"><strong>PostService.get_all_posts()</strong><small>app/modules/posts/service.py</small></div><div class="c4-link"><span>calls</span><b aria-hidden="true">→</b></div><div class="c4-box"><strong>GraphClient.get_all_posts()</strong><small>libs/meta_graph_client/client.py</small></div></div></figure><figure class="c4-figure"><figcaption>Response model inheritance</figcaption><div class="c4-row"><div class="c4-box"><strong>PostPageResponseDTO</strong><small>app/modules/posts/models/schemas.py</small></div><div class="c4-link"><span>extends</span><b aria-hidden="true">→</b></div><div class="c4-box"><strong>FBPostPage</strong><small>libs/meta_graph_client/models.py</small></div></div></figure>
+<h2>Request flow</h2>
+<p>For the order of calls and return values, open the <a href="api-reference.html">API reference</a> and select an endpoint. The <a href="architecture.html">Architecture page</a> shows the shared flow and file paths.</p>
+<p>See the <a href="https://c4model.com/">C4 model guide</a> for diagram types and notation.</p>
+
+        </main>
+        <aside class="toc" aria-label="On this page"><p>On this page</p><nav id="page-toc"></nav></aside>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

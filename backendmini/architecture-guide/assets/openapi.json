@@ -1,0 +1,1979 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Facebook Comment Analyzer Mini Backend",
+    "description": "A small, database-free FastAPI wrapper around Meta Graph API.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/posts": {
+      "get": {
+        "tags": [
+          "posts"
+        ],
+        "summary": "Fetch Facebook Page posts",
+        "description": "Fetch one Meta page for load-more, or follow Meta's paging.next links when get_all=true. The response contains a cursor when another page exists.",
+        "operationId": "get_posts_api_v1_posts_get",
+        "parameters": [
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Include posts created on or after this date. Format: YYYY-MM-DD (for example, 2026-12-10).",
+              "examples": [
+                "2026-12-10"
+              ],
+              "title": "Since"
+            },
+            "description": "Include posts created on or after this date. Format: YYYY-MM-DD (for example, 2026-12-10)."
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Include posts created on or before this date. Format: YYYY-MM-DD (for example, 2026-12-10).",
+              "examples": [
+                "2026-12-10"
+              ],
+              "title": "Until"
+            },
+            "description": "Include posts created on or before this date. Format: YYYY-MM-DD (for example, 2026-12-10)."
+          },
+          {
+            "name": "pagination_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Requested posts per Meta page.",
+              "default": 25,
+              "title": "Pagination Size"
+            },
+            "description": "Requested posts per Meta page."
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Cursor from next_cursor in the previous response.",
+              "title": "After"
+            },
+            "description": "Cursor from next_cursor in the previous response."
+          },
+          {
+            "name": "get_all",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Follow Meta next-page links until exhausted.",
+              "default": false,
+              "title": "Get All"
+            },
+            "description": "Follow Meta next-page links until exhausted."
+          },
+          {
+            "name": "max_results",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 10000,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional total cap; requires get_all=true.",
+              "title": "Max Results"
+            },
+            "description": "Optional total cap; requires get_all=true."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostPageResponseDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/posts/page": {
+      "get": {
+        "tags": [
+          "posts"
+        ],
+        "summary": "Get Facebook Page information",
+        "description": "Return profile information for the configured Facebook Page.",
+        "operationId": "get_page_api_v1_posts_page_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/posts/{post_id}": {
+      "get": {
+        "tags": [
+          "posts"
+        ],
+        "summary": "Get Post",
+        "description": "Return one post by its Meta ID.",
+        "operationId": "get_post_api_v1_posts__post_id__get",
+        "parameters": [
+          {
+            "name": "post_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Facebook post ID.",
+              "title": "Post Id"
+            },
+            "description": "Facebook post ID."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/comments/{comment_id}/replies": {
+      "post": {
+        "tags": [
+          "comments"
+        ],
+        "summary": "Create a reply",
+        "description": "Create a Page reply to the specified Facebook comment.",
+        "operationId": "create_reply_api_v1_comments__comment_id__replies_post",
+        "parameters": [
+          {
+            "name": "comment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "ID of the comment to reply to.",
+              "title": "Comment Id"
+            },
+            "description": "ID of the comment to reply to."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplyRequestDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MutationResponseDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/comments/{comment_id}": {
+      "delete": {
+        "tags": [
+          "comments"
+        ],
+        "summary": "Delete a comment or reply",
+        "description": "Delete a comment or reply managed by the configured Page token.",
+        "operationId": "delete_comment_api_v1_comments__comment_id__delete",
+        "parameters": [
+          {
+            "name": "comment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "ID of the comment or reply to delete.",
+              "title": "Comment Id"
+            },
+            "description": "ID of the comment or reply to delete."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MutationResponseDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "comments"
+        ],
+        "summary": "Get Comment",
+        "operationId": "get_comment_api_v1_comments__comment_id__get",
+        "parameters": [
+          {
+            "name": "comment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Comment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/posts/{post_id}/comments/page": {
+      "get": {
+        "tags": [
+          "comments"
+        ],
+        "summary": "Fetch a page of post comments",
+        "description": "Fetch one Meta page of top-level comments, or follow Meta paging when get_all is true.",
+        "operationId": "get_post_comments_page_api_v1_posts__post_id__comments_page_get",
+        "parameters": [
+          {
+            "name": "post_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Facebook post ID.",
+              "title": "Post Id"
+            },
+            "description": "Facebook post ID."
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Include comments on or after this UTC date. Format: YYYY-MM-DD (for example, 2026-12-10).",
+              "examples": [
+                "2026-12-10"
+              ],
+              "title": "Since"
+            },
+            "description": "Include comments on or after this UTC date. Format: YYYY-MM-DD (for example, 2026-12-10)."
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Include comments on or before this UTC date. Format: YYYY-MM-DD (for example, 2026-12-10).",
+              "examples": [
+                "2026-12-10"
+              ],
+              "title": "Until"
+            },
+            "description": "Include comments on or before this UTC date. Format: YYYY-MM-DD (for example, 2026-12-10)."
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "chronological",
+                "reverse_chronological"
+              ],
+              "type": "string",
+              "description": "Preferred order of comments.",
+              "default": "chronological",
+              "title": "Order"
+            },
+            "description": "Preferred order of comments."
+          },
+          {
+            "name": "pagination_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Requested comments per Meta page.",
+              "default": 100,
+              "title": "Pagination Size"
+            },
+            "description": "Requested comments per Meta page."
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Cursor from next_cursor in the previous response.",
+              "title": "After"
+            },
+            "description": "Cursor from next_cursor in the previous response."
+          },
+          {
+            "name": "get_all",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Follow Meta next-page links and return all matching comments.",
+              "default": false,
+              "title": "Get All"
+            },
+            "description": "Follow Meta next-page links and return all matching comments."
+          },
+          {
+            "name": "max_results",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 10000,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional total cap; requires get_all=true.",
+              "title": "Max Results"
+            },
+            "description": "Optional total cap; requires get_all=true."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentPageResponseDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/posts/{post_id}/comment-threads": {
+      "get": {
+        "tags": [
+          "comments"
+        ],
+        "summary": "Fetch post comment threads",
+        "description": "Return top-level comments, comments with flat replies, or nested reply trees.",
+        "operationId": "get_comment_threads_api_v1_posts__post_id__comment_threads_get",
+        "parameters": [
+          {
+            "name": "post_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Facebook post ID.",
+              "title": "Post Id"
+            },
+            "description": "Facebook post ID."
+          },
+          {
+            "name": "include_replies",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "none",
+                "flat",
+                "nested"
+              ],
+              "type": "string",
+              "description": "none: top-level only; flat: include replies as list items; nested: place replies under each parent.",
+              "default": "nested",
+              "title": "Include Replies"
+            },
+            "description": "none: top-level only; flat: include replies as list items; nested: place replies under each parent."
+          },
+          {
+            "name": "max_threads",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 1000,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional cap on top-level comments.",
+              "title": "Max Threads"
+            },
+            "description": "Optional cap on top-level comments."
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "chronological",
+                "reverse_chronological"
+              ],
+              "type": "string",
+              "description": "Preferred order of comments and replies.",
+              "default": "chronological",
+              "title": "Order"
+            },
+            "description": "Preferred order of comments and replies."
+          },
+          {
+            "name": "pagination_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 1000,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Requested items per Meta page. Omit to use the client's configured page size. The client follows Meta pagination and returns all matching threads unless max_threads is set.",
+              "title": "Pagination Size"
+            },
+            "description": "Requested items per Meta page. Omit to use the client's configured page size. The client follows Meta pagination and returns all matching threads unless max_threads is set."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentListResponseDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/comments/{comment_id}/replies/page": {
+      "get": {
+        "tags": [
+          "comments"
+        ],
+        "summary": "Fetch a page of replies",
+        "description": "Fetch one Meta page of replies to a comment, or follow Meta paging when get_all is true.",
+        "operationId": "get_replies_page_api_v1_comments__comment_id__replies_page_get",
+        "parameters": [
+          {
+            "name": "comment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Parent Facebook comment ID.",
+              "title": "Comment Id"
+            },
+            "description": "Parent Facebook comment ID."
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Include replies on or after this UTC date. Format: YYYY-MM-DD (for example, 2026-12-10).",
+              "examples": [
+                "2026-12-10"
+              ],
+              "title": "Since"
+            },
+            "description": "Include replies on or after this UTC date. Format: YYYY-MM-DD (for example, 2026-12-10)."
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Include replies on or before this UTC date. Format: YYYY-MM-DD (for example, 2026-12-10).",
+              "examples": [
+                "2026-12-10"
+              ],
+              "title": "Until"
+            },
+            "description": "Include replies on or before this UTC date. Format: YYYY-MM-DD (for example, 2026-12-10)."
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "chronological",
+                "reverse_chronological"
+              ],
+              "type": "string",
+              "description": "Preferred order of replies.",
+              "default": "chronological",
+              "title": "Order"
+            },
+            "description": "Preferred order of replies."
+          },
+          {
+            "name": "pagination_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Requested replies per Meta page.",
+              "default": 100,
+              "title": "Pagination Size"
+            },
+            "description": "Requested replies per Meta page."
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Cursor from next_cursor in the previous response.",
+              "title": "After"
+            },
+            "description": "Cursor from next_cursor in the previous response."
+          },
+          {
+            "name": "get_all",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Follow Meta next-page links and return all matching replies.",
+              "default": false,
+              "title": "Get All"
+            },
+            "description": "Follow Meta next-page links and return all matching replies."
+          },
+          {
+            "name": "max_results",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 10000,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional total cap; requires get_all=true.",
+              "title": "Max Results"
+            },
+            "description": "Optional total cap; requires get_all=true."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentPageResponseDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reports/posts/{post_id}/commentreport": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Create a post comment report",
+        "description": "Fetch all comments and replies for a post, then return the classification report.",
+        "operationId": "get_post_comment_report_api_v1_reports_posts__post_id__commentreport_get",
+        "parameters": [
+          {
+            "name": "post_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Facebook post ID.",
+              "title": "Post Id"
+            },
+            "description": "Facebook post ID."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentReportResponseDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Health Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ready": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Ready",
+        "operationId": "ready_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Ready Ready Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CommentListResponseDTO": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/FBComment"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "count"
+        ],
+        "title": "CommentListResponseDTO",
+        "description": "Comment collection; FBComment.replies carries nested child replies."
+      },
+      "CommentPageResponseDTO": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/FBComment"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "has_more": {
+            "type": "boolean",
+            "title": "Has More",
+            "default": false
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "count"
+        ],
+        "title": "CommentPageResponseDTO",
+        "description": "One page of comments or replies, with Meta load-more cursor metadata."
+      },
+      "CommentReportDTO": {
+        "properties": {
+          "total_customer_threads": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Customer Threads"
+          },
+          "classified_customer_threads": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Classified Customer Threads"
+          },
+          "issues": {
+            "$ref": "#/components/schemas/IssueCountsDTO"
+          },
+          "sentiment": {
+            "$ref": "#/components/schemas/SentimentCountsDTO"
+          },
+          "urgency": {
+            "$ref": "#/components/schemas/UrgencyCountsDTO"
+          },
+          "spam": {
+            "$ref": "#/components/schemas/SpamReportDTO"
+          },
+          "no_message": {
+            "$ref": "#/components/schemas/NoMessageReportDTO"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_customer_threads",
+          "classified_customer_threads",
+          "issues",
+          "sentiment",
+          "urgency",
+          "spam",
+          "no_message"
+        ],
+        "title": "CommentReportDTO"
+      },
+      "CommentReportResponseDTO": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CommentReportDTO"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "CommentReportResponseDTO"
+      },
+      "FBAttachment": {
+        "properties": {
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "media_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Type"
+          },
+          "media": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FBAttachmentMedia"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "FBAttachment"
+      },
+      "FBAttachmentMedia": {
+        "properties": {
+          "image": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FBMediaImage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "title": "FBAttachmentMedia"
+      },
+      "FBAttachmentsEdge": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/FBAttachment"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "title": "FBAttachmentsEdge"
+      },
+      "FBComment": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "created_time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created Time"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": ""
+          },
+          "from": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FBProfile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "parent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FBRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "like_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Like Count",
+            "default": 0
+          },
+          "comment_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Comment Count",
+            "default": 0
+          },
+          "permalink_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Permalink Url"
+          },
+          "is_hidden": {
+            "type": "boolean",
+            "title": "Is Hidden",
+            "default": false
+          },
+          "attachment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FBCommentAttachment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reactions": {
+            "$ref": "#/components/schemas/FBCommentReactionCount"
+          },
+          "replies": {
+            "items": {
+              "$ref": "#/components/schemas/FBComment"
+            },
+            "type": "array",
+            "title": "Replies"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_time"
+        ],
+        "title": "FBComment",
+        "description": "A comment or reply as returned by /{post-id}/comments or /{comment-id}."
+      },
+      "FBCommentAttachment": {
+        "properties": {
+          "media": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FBAttachmentMedia"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FBCommentAttachmentTarget"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "title": "FBCommentAttachment",
+        "description": "Media or link attached to a Facebook comment or reply."
+      },
+      "FBCommentAttachmentTarget": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "title": "FBCommentAttachmentTarget",
+        "description": "Linked Facebook object referenced by a comment attachment."
+      },
+      "FBCommentReactionCount": {
+        "properties": {
+          "like": {
+            "type": "integer",
+            "title": "Like",
+            "default": 0
+          },
+          "love": {
+            "type": "integer",
+            "title": "Love",
+            "default": 0
+          },
+          "care": {
+            "type": "integer",
+            "title": "Care",
+            "default": 0
+          },
+          "haha": {
+            "type": "integer",
+            "title": "Haha",
+            "default": 0
+          },
+          "wow": {
+            "type": "integer",
+            "title": "Wow",
+            "default": 0
+          },
+          "sad": {
+            "type": "integer",
+            "title": "Sad",
+            "default": 0
+          },
+          "angry": {
+            "type": "integer",
+            "title": "Angry",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "title": "FBCommentReactionCount"
+      },
+      "FBCommentsEdge": {
+        "properties": {
+          "summary": {
+            "$ref": "#/components/schemas/FBCommentsSummary",
+            "default": {
+              "total_count": 0
+            }
+          }
+        },
+        "type": "object",
+        "title": "FBCommentsEdge"
+      },
+      "FBCommentsSummary": {
+        "properties": {
+          "total_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Count",
+            "default": 0
+          },
+          "order": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Order"
+          },
+          "can_comment": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Can Comment"
+          }
+        },
+        "type": "object",
+        "title": "FBCommentsSummary"
+      },
+      "FBMediaImage": {
+        "properties": {
+          "src": {
+            "type": "string",
+            "title": "Src"
+          },
+          "height": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height"
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width"
+          }
+        },
+        "type": "object",
+        "required": [
+          "src"
+        ],
+        "title": "FBMediaImage"
+      },
+      "FBPost": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "created_time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created Time"
+          },
+          "permalink_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Permalink Url"
+          },
+          "full_picture": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Full Picture"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "is_hidden": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Hidden"
+          },
+          "admin_creator": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FBProfile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "story": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Story"
+          },
+          "reactions": {
+            "$ref": "#/components/schemas/FBPostReactionCount"
+          },
+          "shares": {
+            "$ref": "#/components/schemas/FBShares"
+          },
+          "comments": {
+            "$ref": "#/components/schemas/FBCommentsEdge"
+          },
+          "attachments": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FBAttachmentsEdge"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_time"
+        ],
+        "title": "FBPost",
+        "description": "A Page post as returned by /{page-id}/posts or /{post-id}."
+      },
+      "FBPostReactionCount": {
+        "properties": {
+          "like": {
+            "type": "integer",
+            "title": "Like",
+            "default": 0
+          },
+          "love": {
+            "type": "integer",
+            "title": "Love",
+            "default": 0
+          },
+          "care": {
+            "type": "integer",
+            "title": "Care",
+            "default": 0
+          },
+          "haha": {
+            "type": "integer",
+            "title": "Haha",
+            "default": 0
+          },
+          "wow": {
+            "type": "integer",
+            "title": "Wow",
+            "default": 0
+          },
+          "sad": {
+            "type": "integer",
+            "title": "Sad",
+            "default": 0
+          },
+          "angry": {
+            "type": "integer",
+            "title": "Angry",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "title": "FBPostReactionCount"
+      },
+      "FBProfile": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "FBProfile",
+        "description": "Who made a comment or post (`from`). A person or a Page."
+      },
+      "FBRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "FBRef",
+        "description": "A reference to another object by ID, e.g. a comment's `parent`."
+      },
+      "FBShares": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Count",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "title": "FBShares"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "IssueCountsDTO": {
+        "properties": {
+          "mobile_data": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Mobile Data"
+          },
+          "coverage": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Coverage"
+          },
+          "billing": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Billing"
+          },
+          "calls": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Calls"
+          },
+          "top_ups": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Top Ups"
+          },
+          "sms": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Sms"
+          },
+          "sim_activation": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Sim Activation"
+          },
+          "app_access": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "App Access"
+          },
+          "other": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Other"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mobile_data",
+          "coverage",
+          "billing",
+          "calls",
+          "top_ups",
+          "sms",
+          "sim_activation",
+          "app_access",
+          "other"
+        ],
+        "title": "IssueCountsDTO"
+      },
+      "MutationResponseDTO": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "default": true
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "title": "MutationResponseDTO"
+      },
+      "NoMessageReportDTO": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Count"
+          },
+          "comment_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Comment Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "count",
+          "comment_ids"
+        ],
+        "title": "NoMessageReportDTO"
+      },
+      "PageResponseDTO": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "about": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "About"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "fan_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fan Count"
+          },
+          "followers_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Followers Count"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "PageResponseDTO"
+      },
+      "PostPageResponseDTO": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/FBPost"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "has_more": {
+            "type": "boolean",
+            "title": "Has More",
+            "default": false
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "count"
+        ],
+        "title": "PostPageResponseDTO",
+        "description": "Post collection response with Meta load-more cursor metadata."
+      },
+      "ReplyRequestDTO": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "maxLength": 8000,
+            "minLength": 1,
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "ReplyRequestDTO"
+      },
+      "SentimentCountsDTO": {
+        "properties": {
+          "positive": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Positive"
+          },
+          "neutral": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Neutral"
+          },
+          "negative": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Negative"
+          }
+        },
+        "type": "object",
+        "required": [
+          "positive",
+          "neutral",
+          "negative"
+        ],
+        "title": "SentimentCountsDTO"
+      },
+      "SpamReportDTO": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Count"
+          },
+          "comment_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Comment Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "count",
+          "comment_ids"
+        ],
+        "title": "SpamReportDTO"
+      },
+      "UrgencyCountsDTO": {
+        "properties": {
+          "routine": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Routine"
+          },
+          "urgent": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Urgent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "routine",
+          "urgent"
+        ],
+        "title": "UrgencyCountsDTO"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "health",
+      "description": "Service health."
+    },
+    {
+      "name": "posts",
+      "description": "Fetch Facebook Page information and posts from Meta."
+    },
+    {
+      "name": "comments",
+      "description": "Fetch comments, replies, and nested comment threads from Meta."
+    },
+    {
+      "name": "reports",
+      "description": "Create classification reports from Facebook post comments."
+    }
+  ]
+}

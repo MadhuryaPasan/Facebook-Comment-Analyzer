@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Use the generated API reference and trace its schemas to Python models.">
+  <title>OpenAPI guide · Backend Mini docs</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
+</head>
+<body data-page="openapi">
+  <a class="skip-link" href="#doc-content">Skip to content</a>
+  <div class="site-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark">BM</span><span><strong>Backend Mini</strong><small>Project docs</small></span></a>
+      <div class="search-wrap">
+        <label class="sr-only" for="docs-search">Search pages and routes</label>
+        <input id="docs-search" type="search" placeholder="Search docs..." autocomplete="off" aria-controls="search-results">
+        <kbd>Ctrl K</kbd>
+        <div id="search-results" class="search-results" role="listbox" hidden></div>
+      </div>
+      <nav class="side-nav" id="side-nav" aria-label="Documentation"><p class="nav-group">Start here</p><a class="nav-link" data-search="Overview project fastapi meta graph api ollama stakeholders" href="index.html">Overview</a><a class="nav-link" data-search="For teams and stakeholders non-technical users limits report meanings" href="for-teams.html">For teams and stakeholders</a><a class="nav-link" data-search="Documentation map diataxis tutorial how-to reference explanation" href="documentation-map.html">Documentation map</a><p class="nav-group">Use the API</p><a class="nav-link" data-search="Getting started python uv env token page id ollama run docs" href="getting-started.html">Getting started</a><a class="nav-link" data-search="API reference routes endpoints posts comments replies report pagination" href="api-reference.html">API reference</a><a class="nav-link" data-search="OpenAPI guide swagger redoc schema openapi json fastapi" href="openapi.html" aria-current="page">OpenAPI guide</a><p class="nav-group">Understand the code</p><a class="nav-link" data-search="Architecture folders files functions connections flow middleware" href="architecture.html">Architecture</a><a class="nav-link" data-search="C4 diagrams architecture context container component diagrams" href="c4.html">C4 diagrams</a><a class="nav-link" data-search="Graph API client GraphClient fields models pagination errors" href="graph-client.html">Graph API client</a><a class="nav-link" data-search="Comment report CommentReport TypeSafe Ollama DTO spam sentiment urgency issues" href="comment-report.html">Comment report</a><p class="nav-group">Build and maintain</p><a class="nav-link" data-search="Developer guide new endpoint function router service dto pydantic models" href="developer-guide.html">Developer guide</a><a class="nav-link" data-search="Code review cors duplicated request collection page dependency response model" href="code-review.html">Code review</a><a class="nav-link" data-search="PDFs and publishing pdf preview github pages documentation standard" href="resources.html">PDFs and publishing</a></nav>
+      <div class="sidebar-foot"><span>backendmini</span><span>v0.1.0</span></div>
+    </aside>
+    <button class="nav-scrim" id="nav-scrim" aria-label="Close navigation" hidden></button>
+    <div class="content-shell">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="menu-button" aria-label="Open navigation" aria-expanded="false"><span class="menu-glyph"></span></button>
+        <div class="breadcrumbs"><a href="index.html">Docs</a><span>/</span><span>Use the API</span></div>
+        <div class="top-actions">
+          <a class="github-link" href="https://github.com/MadhuryaPasan/Facebook-Comment-Analyzer" target="_blank" rel="noreferrer" aria-label="Open project on GitHub">GitHub ↗</a>
+          <label class="theme-control"><span class="sr-only">Color theme</span><select id="map-theme"><option value="light" selected>Light</option><option value="dark">Dark</option></select></label>
+        </div>
+      </header>
+      <div class="doc-layout">
+        <main class="doc-content" id="doc-content" tabindex="-1">
+          <p class="eyebrow">Use the API</p>
+          <h1>OpenAPI guide</h1>
+          <p class="page-lead">Use the generated API reference and trace its schemas to Python models.</p>
+          
+<h2>Open the live reference</h2>
+<p>Start the backend, then open <a href="http://127.0.0.1:8000/docs">Swagger UI</a>. FastAPI also serves the <a href="http://127.0.0.1:8000/openapi.json">OpenAPI JSON document</a> and <a href="http://127.0.0.1:8000/redoc">ReDoc</a> by default.</p>
+<p>These links work when the local backend is running. See <a href="getting-started.html">Getting started</a> for the start command.</p>
+<h2>Read an operation</h2>
+<p>In Swagger UI, expand an operation to see its method, path, parameters, and response schema. Select Try it out to send a request.</p>
+<h3>Example with posts</h3>
+<pre><code>GET /api/v1/posts?pagination_size=25</code></pre>
+<p>The route requests one Meta page. To request the next page, pass the returned <code>next_cursor</code> as <code>after</code>. Set <code>get_all=true</code> to follow pages automatically.</p>
+<pre><code>GET /api/v1/posts?get_all=true&amp;max_results=100</code></pre>
+<p><code>max_results</code> caps the total in all-pages mode. See the <a href="api-reference.html#get-posts">posts reference</a> for all parameters.</p>
+<h2>Where the schema comes from</h2>
+<p>The route declares <code>PostPageResponseDTO</code> as its response model. FastAPI uses route annotations and Pydantic models to generate the OpenAPI document.</p>
+<pre><code>app/modules/posts/router.py
+  get_posts() → PostService.get_all_posts()
+app/modules/posts/models/schemas.py
+  PostPageResponseDTO → FBPostPage</code></pre>
+<p>When you change a field, update the model and check the generated schema in <code>/docs</code>. Add the same behavior to the static API reference.</p>
+<h2>Download the schema</h2>
+<p>The site includes a snapshot of the app's <a href="assets/openapi.json" download>OpenAPI JSON</a>. Use it with tools that import OpenAPI files. The live <code>/openapi.json</code> reflects the running app.</p>
+<p>After you change routes or models, regenerate the snapshot from the repository root with the command below.</p>
+<pre><code>uv run --project backendmini python backendmini/architecture-guide/export_openapi.py</code></pre>
+<h2>Reference sources</h2>
+<p>See the <a href="https://spec.openapis.org/oas/latest.html">OpenAPI Specification</a> and <a href="https://fastapi.tiangolo.com/features/">FastAPI features</a> for schema generation.</p>
+
+        </main>
+        <aside class="toc" aria-label="On this page"><p>On this page</p><nav id="page-toc"></nav></aside>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

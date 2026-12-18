@@ -37,6 +37,9 @@
   }
 
   const docs = [
+    {title:'Documentation map',url:'documentation-map.html',text:'Diataxis tutorials how-to reference explanation'},
+    {title:'C4 diagrams',url:'c4.html',text:'System context container component architecture'},
+    {title:'OpenAPI guide',url:'openapi.html',text:'Swagger ReDoc schema FastAPI JSON'},
     {title:'Overview',url:'index.html',text:'Project scope FastAPI Meta Graph API Ollama no database audiences'},
     {title:'For teams and stakeholders',url:'for-teams.html',text:'Non-technical summary report meaning limits data flow'},
     {title:'Getting started',url:'getting-started.html',text:'Python uv environment access token Page ID Graph Explorer install Ollama run API docs'},

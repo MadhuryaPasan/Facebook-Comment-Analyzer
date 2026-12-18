@@ -5,6 +5,8 @@ import re
 import shutil
 from pathlib import Path
 
+import documentation_pages as docs
+
 
 SITE = Path(__file__).resolve().parent
 ROOT = SITE.parent
@@ -57,18 +59,7 @@ def diagram(slug: str) -> str:
     return svg
 
 
-OVERVIEW = find(r'(<svg viewBox="0 0 1280 376"[^>]*aria-labelledby="backend-overview-title.*?</svg>)').replace("GraphClientDependency", "client.get_*()")
-OVERVIEW_FILES = {
-    "app": "app/main.py", "router": "app/modules/*/router.py",
-    "service": "app/modules/*/service.py", "graph": "libs/meta_graph_client/client.py",
-    "report": "libs/comment_analyzer/report.py",
-}
-for node, path in OVERVIEW_FILES.items():
-    OVERVIEW = re.sub(
-        r'(<g data-node="' + node + r'".*?<text class="purpose"[^>]*>).*?(</text>)',
-        lambda match: match.group(1) + html.escape(path) + match.group(2),
-        OVERVIEW, flags=re.S,
-    )
+OVERVIEW = docs.overview()
 CLASS_FLOW = diagram("report-class-flow")
 NEW_ENDPOINT_FLOW = diagram("new-endpoint-flow")
 ROUTE_GRAPHS = {key: diagram(key) for key in (
@@ -142,6 +133,9 @@ PAGES = [
     ("index", "Overview", "index.html", "project fastapi meta graph api ollama stakeholders"),
     ("audiences", "For teams and stakeholders", "for-teams.html", "non-technical users limits report meanings"),
     ("setup", "Getting started", "getting-started.html", "python uv env token page id ollama run docs"),
+    ("reading", "Documentation map", "documentation-map.html", "diataxis tutorial how-to reference explanation"),
+    ("openapi", "OpenAPI guide", "openapi.html", "swagger redoc schema openapi json fastapi"),
+    ("c4", "C4 diagrams", "c4.html", "architecture context container component diagrams"),
     ("api", "API reference", "api-reference.html", "routes endpoints posts comments replies report pagination"),
     ("architecture", "Architecture", "architecture.html", "folders files functions connections flow middleware"),
     ("graph-client", "Graph API client", "graph-client.html", "GraphClient fields models pagination errors"),
@@ -154,9 +148,9 @@ PAGES = [
 
 def shell(page_id: str, title: str, subtitle: str, content: str, section: str) -> str:
     groups = {
-        "Start here": ("index", "audiences"),
-        "Use the API": ("setup", "api"),
-        "Understand the code": ("architecture", "graph-client", "report"),
+        "Start here": ("index", "audiences", "reading"),
+        "Use the API": ("setup", "api", "openapi"),
+        "Understand the code": ("architecture", "c4", "graph-client", "report"),
         "Build and maintain": ("developer", "review", "resources"),
     }
     nav = []
@@ -239,7 +233,25 @@ g[data-node]{cursor:pointer;outline:none}g[data-node]:focus .node-box,g[data-nod
 '''
 
 CSS_OVERRIDES = r'''
-.purpose{font-size:8.5px}.diagram-note{font-size:.75rem;color:var(--muted)}
+
+
+body[data-page=architecture] .doc-layout{grid-template-columns:minmax(0,1080px) 160px;gap:2rem}
+@media(max-width:1200px){body[data-page=architecture] .doc-layout{grid-template-columns:minmax(0,1fr)}body[data-page=architecture] .toc{display:none}}
+.diagram-container .overview-svg{display:block;width:100%;min-width:900px;height:auto}
+.overview-svg .purpose{font-size:11px}
+.overview-svg .name{font-size:16px}
+.overview-svg .edge-label{font-size:12px;stroke-width:5px}
+.diagram-container{overflow-x:auto}
+.seq-message-label{font-size:12px}
+.seq-actor-sub{font-size:10px}
+.c4-figure{margin:1rem 0;padding:1rem;border:1px solid var(--rule);border-radius:6px}
+.c4-figure figcaption{font-weight:600;margin-bottom:.8rem}
+.c4-row{display:flex;align-items:stretch;gap:.4rem;flex-wrap:wrap}
+.c4-box{flex:1 1 125px;border:1px solid var(--rule-strong);border-radius:5px;padding:.7rem;background:var(--paper-soft);overflow-wrap:anywhere}
+.c4-box strong,.c4-box small{display:block}.c4-box small{color:var(--muted);font-size:.75rem}
+.c4-link{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.68rem;color:var(--muted)}
+.c4-link b{font-size:1.2rem;color:var(--link);line-height:1}
+.diagram-note{font-size:.75rem;color:var(--muted)}
 .error-flow{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:6px;background:var(--paper-soft);margin:1rem 0}
 '''
 
@@ -283,6 +295,9 @@ JS = r'''(() => {
   }
 
   const docs = [
+    {title:'Documentation map',url:'documentation-map.html',text:'Diataxis tutorials how-to reference explanation'},
+    {title:'C4 diagrams',url:'c4.html',text:'System context container component architecture'},
+    {title:'OpenAPI guide',url:'openapi.html',text:'Swagger ReDoc schema FastAPI JSON'},
     {title:'Overview',url:'index.html',text:'Project scope FastAPI Meta Graph API Ollama no database audiences'},
     {title:'For teams and stakeholders',url:'for-teams.html',text:'Non-technical summary report meaning limits data flow'},
     {title:'Getting started',url:'getting-started.html',text:'Python uv environment access token Page ID Graph Explorer install Ollama run API docs'},
@@ -523,6 +538,12 @@ def render_route(item: dict) -> str:
 
 
 def page_content(page_id: str) -> str:
+    if page_id == "reading":
+        return docs.DIATAXIS
+    if page_id == "openapi":
+        return docs.OPENAPI
+    if page_id == "c4":
+        return docs.C4
     if page_id == "index":
         return INDEX
     if page_id == "audiences":
@@ -1031,6 +1052,9 @@ def main() -> None:
     ):
         shutil.copy2(pdf_source / filename, pdf_destination / filename)
     pages = {
+        "reading": ("Documentation map", "Find a tutorial, a task guide, a reference, or an explanation.", "Start here"),
+        "openapi": ("OpenAPI guide", "Use the generated API reference and trace its schemas to Python models.", "Use the API"),
+        "c4": ("C4 architecture diagrams", "See the system and its components at three levels.", "Understand the code"),
         "index": ("Backend Mini documentation", "A practical guide to the FastAPI service, Meta Graph API client, endpoints, and report.", "Project guide"),
         "audiences": ("For teams and stakeholders", "What the backend does, what the report counts, and what a caller should know.", "Start here"),
         "setup": ("Getting started", "Configure a Page token and Ollama, start the backend, and open the live API docs.", "Use the API"),

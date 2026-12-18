@@ -46,7 +46,7 @@
     {title:'Comment report',url:'comment-report.html',text:'CommentReport TypeSafeClient system_one Ollama issues sentiment urgency spam no_message'},
     {title:'Developer guide',url:'developer-guide.html',text:'Add endpoint router service DTO schema Pydantic GraphClient errors'},
     {title:'Code review',url:'code-review.html',text:'CORS duplicate helper exception dependency response_model'},
-    {title:'PDFs and publishing',url:'resources.html',text:'PDF preview Meta setup API guide GitHub Pages ASD-STE100'},
+    {title:'PDFs and publishing',url:'resources.html',text:'PDF preview Meta setup API guide GitHub Pages'},
     {title:'GET /api/v1/posts',url:'api-reference.html#get-posts',text:'Posts pagination_size after get_all max_results since until'},
     {title:'GET /api/v1/posts/page',url:'api-reference.html#get-page',text:'Page information FBPage'},
     {title:'GET /api/v1/posts/{post_id}',url:'api-reference.html#get-post',text:'Single post FBPost'},

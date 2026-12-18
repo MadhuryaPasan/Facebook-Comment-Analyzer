@@ -52,20 +52,20 @@
 <text x="120.0" y="46" text-anchor="middle" class="seq-actor-name">API caller</text>
 <line x1="380.0" y1="66" x2="380.0" y2="526" class="seq-lifeline"/>
 <rect x="282.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
-<text x="380.0" y="46" text-anchor="middle" class="seq-actor-name">module router</text>
+<text x="380.0" y="36" text-anchor="middle" class="seq-actor-name">module router</text><text x="380.0" y="52" text-anchor="middle" class="seq-actor-sub">app/modules/*/router.py</text>
 <line x1="640.0" y1="66" x2="640.0" y2="526" class="seq-lifeline"/>
 <rect x="542.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
-<text x="640.0" y="46" text-anchor="middle" class="seq-actor-name">module service</text>
+<text x="640.0" y="36" text-anchor="middle" class="seq-actor-name">module service</text><text x="640.0" y="52" text-anchor="middle" class="seq-actor-sub">app/modules/*/service.py</text>
 <line x1="900.0" y1="66" x2="900.0" y2="526" class="seq-lifeline"/>
 <rect x="802.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
-<text x="900.0" y="46" text-anchor="middle" class="seq-actor-name">GraphClient</text>
+<text x="900.0" y="36" text-anchor="middle" class="seq-actor-name">GraphClient</text><text x="900.0" y="52" text-anchor="middle" class="seq-actor-sub">libs/meta_graph_client/client.py</text>
 <line x1="1160.0" y1="66" x2="1160.0" y2="526" class="seq-lifeline"/>
 <rect x="1062.0" y="18" width="196" height="48" rx="5" class="seq-actor"/>
 <text x="1160.0" y="46" text-anchor="middle" class="seq-actor-name">Meta Graph API</text>
 <g class="seq-message request"><path d="M 120.0 110 H 380.0" marker-end="url(#new-endpoint-flow-arrow)"/><text x="250.0" y="103" text-anchor="middle" class="seq-message-label">HTTP request + validated inputs</text></g>
 <g class="seq-message request"><path d="M 380.0 158 H 640.0" marker-end="url(#new-endpoint-flow-arrow)"/><text x="510.0" y="151" text-anchor="middle" class="seq-message-label">call service method</text></g>
 <g class="seq-message request"><path d="M 640.0 206 H 900.0" marker-end="url(#new-endpoint-flow-arrow)"/><text x="770.0" y="199" text-anchor="middle" class="seq-message-label">call existing or new client method</text></g>
-<g class="seq-message request"><path d="M 900.0 254 H 1160.0" marker-end="url(#new-endpoint-flow-arrow)"/><text x="1030.0" y="247" text-anchor="middle" class="seq-message-label">_send_request(method, edge, params)</text></g>
+<g class="seq-message request"><path d="M 900.0 254 H 1160.0" marker-end="url(#new-endpoint-flow-arrow)"/><text x="1030.0" y="247" text-anchor="middle" class="seq-message-label">HTTP request</text></g>
 <g class="seq-message return"><path d="M 1160.0 302 H 900.0" marker-end="url(#new-endpoint-flow-arrow)"/><text x="1030.0" y="295" text-anchor="middle" class="seq-message-label">JSON response / Graph error</text></g>
 <g class="seq-message return"><path d="M 900.0 350 H 640.0" marker-end="url(#new-endpoint-flow-arrow)"/><text x="770.0" y="343" text-anchor="middle" class="seq-message-label">Pydantic model or page</text></g>
 <g class="seq-message return"><path d="M 640.0 398 H 380.0" marker-end="url(#new-endpoint-flow-arrow)"/><text x="510.0" y="391" text-anchor="middle" class="seq-message-label">response DTO</text></g>
@@ -132,7 +132,6 @@ class FBPost(FBModel):
 <h2>Keep this site current</h2>
 <p>When a route or model changes, update the matching page in <code>architecture-guide</code>. Update the endpoint graph if the call path changes. Keep the linked PDF guidance separate from current API behavior.</p>
 
-          <footer class="page-footer"><p>Written with ASD-STE100 Issue 9 as a guide. This site has not had a formal STE dictionary review.</p><a href="https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf" target="_blank" rel="noreferrer">ASD-STE100 Issue 9 ↗</a></footer>
         </main>
         <aside class="toc" aria-label="On this page"><p>On this page</p><nav id="page-toc"></nav></aside>
       </div>

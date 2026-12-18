@@ -21,10 +21,54 @@ def find(pattern: str) -> str:
 
 
 def diagram(slug: str) -> str:
-    return find(r'(<svg class="sequence-svg"[^>]*aria-labelledby="' + re.escape(slug) + r'-title.*?</svg>)')
+    svg = find(r'(<svg class="sequence-svg"[^>]*aria-labelledby="' + re.escape(slug) + r'-title.*?</svg>)')
+    files = {
+        "FastAPI app": "app/main.py", "health()": "app/main.py",
+        "ready()": "app/main.py", "lifespan state": "app/main.py",
+        "posts router": "app/modules/posts/router.py", "PostService": "app/modules/posts/service.py",
+        "comments router": "app/modules/comments/router.py", "CommentService": "app/modules/comments/service.py",
+        "reports router": "app/modules/report/router.py", "ReportService": "app/modules/report/service.py",
+        "GraphClient": "libs/meta_graph_client/client.py", "CommentReport": "libs/comment_analyzer/report.py",
+        "module router": "app/modules/*/router.py", "module service": "app/modules/*/service.py",
+    }
+    if slug == "report-class-flow":
+        files["CommentService"] = "app/modules/comments/service.py"
+    # Replace previous file labels when the site is rebuilt.
+    svg = re.sub(r'<text\b[^>]*class="seq-actor-sub"[^>]*>.*?</text>', '', svg, flags=re.S)
+    def add_file(match: re.Match) -> str:
+        tag, x, name = match.group(1), match.group(2), match.group(3)
+        path = files.get(html.unescape(name))
+        if not path:
+            return match.group(0)
+        return tag.replace('y="46"', 'y="36"') + name + '</text>' + f'<text x="{x}" y="52" text-anchor="middle" class="seq-actor-sub">{html.escape(path)}</text>'
+    svg = re.sub(r'(<text x="([^"]+)" y="(?:36|46)"[^>]*class="seq-actor-name"[^>]*>)([^<]*)</text>', add_file, svg)
+    returned_models = {
+        "get-posts": ("PostPageResponseDTO", "FBPostPage"),
+        "get-page": ("PageResponseDTO", "FBPage"),
+        "get-comments-page": ("CommentPageResponseDTO", "FBCommentPage"),
+        "get-replies-page": ("CommentPageResponseDTO", "FBCommentPage"),
+        "comment-threads": ("CommentListResponseDTO", "list[FBComment]"),
+        "create-reply": ("MutationResponseDTO", "Meta result"),
+        "delete-comment": ("MutationResponseDTO", "Meta result"),
+        "new-endpoint-flow": ("_send_request(method, edge, params)", "HTTP request"),
+    }
+    if slug in returned_models:
+        svg = svg.replace(*returned_models[slug])
+    return svg
 
 
 OVERVIEW = find(r'(<svg viewBox="0 0 1280 376"[^>]*aria-labelledby="backend-overview-title.*?</svg>)').replace("GraphClientDependency", "client.get_*()")
+OVERVIEW_FILES = {
+    "app": "app/main.py", "router": "app/modules/*/router.py",
+    "service": "app/modules/*/service.py", "graph": "libs/meta_graph_client/client.py",
+    "report": "libs/comment_analyzer/report.py",
+}
+for node, path in OVERVIEW_FILES.items():
+    OVERVIEW = re.sub(
+        r'(<g data-node="' + node + r'".*?<text class="purpose"[^>]*>).*?(</text>)',
+        lambda match: match.group(1) + html.escape(path) + match.group(2),
+        OVERVIEW, flags=re.S,
+    )
 CLASS_FLOW = diagram("report-class-flow")
 NEW_ENDPOINT_FLOW = diagram("new-endpoint-flow")
 ROUTE_GRAPHS = {key: diagram(key) for key in (
@@ -33,6 +77,46 @@ ROUTE_GRAPHS = {key: diagram(key) for key in (
     "create-reply", "delete-comment", "comment-report",
 )}
 EXPLORE_JS = find(r'<script data-diagram-explore>(.*?)</script>')
+
+
+def sequence(slug: str, title: str, description: str, actors: list[tuple[str, str]],
+             messages: list[tuple[int, int, str, str]]) -> str:
+    """Draw a sequence with file names under each participant."""
+    width = 1280
+    positions = [120 + i * 1040 / max(1, len(actors) - 1) for i in range(len(actors))]
+    height = 100 + 48 * len(messages)
+    parts = [f'<svg class="sequence-svg" viewBox="0 0 {width} {height}" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="{slug}-title {slug}-desc">',
+             f'<title id="{slug}-title">{html.escape(title)}</title><desc id="{slug}-desc">{html.escape(description)}</desc>',
+             f'<defs><marker id="{slug}-arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,7 3,0 6" fill="context-stroke"/></marker></defs>']
+    for x, (name, path) in zip(positions, actors):
+        parts.append(f'<line x1="{x}" y1="66" x2="{x}" y2="{height-16}" class="seq-lifeline"/><rect x="{x-98}" y="18" width="196" height="48" rx="5" class="seq-actor"/><text x="{x}" y="36" text-anchor="middle" class="seq-actor-name">{html.escape(name)}</text><text x="{x}" y="52" text-anchor="middle" class="seq-actor-sub">{html.escape(path)}</text>')
+    for i, (start, end, label, kind) in enumerate(messages):
+        y = 110 + i * 48
+        x1, x2 = positions[start], positions[end]
+        path = f'M {x1} {y} h 24 v 18 h -24' if start == end else f'M {x1} {y} H {x2}'
+        parts.append(f'<g class="seq-message {kind}"><path d="{path}" marker-end="url(#{slug}-arrow)"/><text x="{(x1+x2)/2}" y="{y-7}" text-anchor="middle" class="seq-message-label">{html.escape(label)}</text></g>')
+    return ''.join(parts) + '</svg>'
+
+
+STARTUP_FLOW = sequence("startup-flow", "Application startup", "Configuration and application setup before requests are handled.",
+    [("Entry point", "main.py"), ("FastAPI app", "app/main.py"), ("Config", "app/core/config.py"), ("API router", "app/api/v1/router.py"), ("GraphClient", "libs/meta_graph_client/client.py")],
+    [(0,1,"start application", "request"), (1,2,"read configuration", "request"), (2,1,"settings", "return"), (1,3,"include feature routers", "request"), (1,4,"lifespan creates client", "request"), (4,1,"client stored in app.state", "return"), (1,0,"application ready to serve", "success")])
+
+PAGINATION_FLOW = sequence("pagination-flow", "GraphClient pagination", "One page returns a cursor. All pages mode follows the next link until exhausted or the total limit is reached.",
+    [("PostService", "app/modules/posts/service.py"), ("GraphClient", "libs/meta_graph_client/client.py"), ("Page model", "libs/meta_graph_client/models.py"), ("Meta Graph API", "External service")],
+    [(0,1,"get_all_posts(get_all=...)", "request"), (1,3,"request posts with limit", "request"), (3,1,"data and paging information", "return"), (1,2,"validate each FBPost", "request"), (2,1,"typed posts", "return"), (1,3,"follow next when get_all is true", "request"), (3,1,"next page, if available", "return"), (1,2,"create FBPostPage", "request"), (2,0,"page result", "success")])
+
+MODEL_FLOW = sequence("model-flow", "Graph data and API models", "GraphClient validates Meta JSON into library models, and FastAPI applies the route response model.",
+    [("Meta Graph API", "External service"), ("GraphClient", "libs/meta_graph_client/client.py"), ("FBPost / FBComment", "libs/meta_graph_client/models.py"), ("Feature service", "app/modules/*/service.py"), ("FastAPI route", "app/modules/*/router.py"), ("Response DTO", "app/modules/*/models/schemas.py")],
+    [(0,1,"JSON response", "return"), (1,2,"_to_model() validates data", "request"), (2,1,"typed model", "return"), (1,3,"model result", "return"), (3,4,"service result", "return"), (4,5,"apply response model", "request"), (5,4,"serialized response", "return"), (4,4,"return JSON to caller", "success")])
+
+CLASS_FLOW = sequence("report-class-flow", "Comment report processing", "ReportService loads flat comments and replies, then calls CommentReport to classify messages and build counts.",
+    [("ReportService", "app/modules/report/service.py"), ("CommentService", "app/modules/comments/service.py"), ("GraphClient", "libs/meta_graph_client/client.py"), ("CommentReport", "libs/comment_analyzer/report.py"), ("Ollama", "External service")],
+    [(0,1,"get_comment_threads_with_option(flat)", "request"), (1,2,"get_comments(include_replies=True)", "request"), (2,1,"FBComment records", "return"), (1,0,"flat list", "return"), (0,3,"create_report(comments)", "request"), (3,4,"system_one() for nonblank text", "request"), (4,3,"classification choices", "return"), (3,0,"CommentReportDTO", "return")])
+
+ROUTE_GRAPHS["comment-report"] = sequence("comment-report", "Create a post comment report request flow", "The report router calls ReportService, which loads comments and calls CommentReport. See the comment report page for classification details.",
+    [("API caller", "HTTP client"), ("reports router", "app/modules/report/router.py"), ("ReportService", "app/modules/report/service.py"), ("CommentService", "app/modules/comments/service.py"), ("GraphClient", "libs/meta_graph_client/client.py"), ("Meta Graph API", "External service")],
+    [(0,1,"GET report for post", "request"), (1,2,"create_post_comment_report()", "request"), (2,3,"get_comment_threads_with_option(flat)", "request"), (3,4,"get_comments(include_replies=True)", "request"), (4,5,"fetch comment pages", "request"), (5,4,"comments and replies", "return"), (4,3,"FBComment records", "return"), (3,2,"flat list", "return"), (2,2,"CommentReport.create_report()", "request"), (2,1,"CommentReportDTO", "return"), (1,0,"CommentReportResponseDTO", "success")])
 
 
 def e(value: str) -> str:
@@ -123,7 +207,6 @@ def shell(page_id: str, title: str, subtitle: str, content: str, section: str) -
           <h1>{e(title)}</h1>
           <p class="page-lead">{e(subtitle)}</p>
           {content}
-          <footer class="page-footer"><p>Written with ASD-STE100 Issue 9 as a guide. This site has not had a formal STE dictionary review.</p><a href="https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf" target="_blank" rel="noreferrer">ASD-STE100 Issue 9 ↗</a></footer>
         </main>
         <aside class="toc" aria-label="On this page"><p>On this page</p><nav id="page-toc"></nav></aside>
       </div>
@@ -156,6 +239,7 @@ g[data-node]{cursor:pointer;outline:none}g[data-node]:focus .node-box,g[data-nod
 '''
 
 CSS_OVERRIDES = r'''
+.purpose{font-size:8.5px}.diagram-note{font-size:.75rem;color:var(--muted)}
 .error-flow{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:6px;background:var(--paper-soft);margin:1rem 0}
 '''
 
@@ -208,7 +292,7 @@ JS = r'''(() => {
     {title:'Comment report',url:'comment-report.html',text:'CommentReport TypeSafeClient system_one Ollama issues sentiment urgency spam no_message'},
     {title:'Developer guide',url:'developer-guide.html',text:'Add endpoint router service DTO schema Pydantic GraphClient errors'},
     {title:'Code review',url:'code-review.html',text:'CORS duplicate helper exception dependency response_model'},
-    {title:'PDFs and publishing',url:'resources.html',text:'PDF preview Meta setup API guide GitHub Pages ASD-STE100'},
+    {title:'PDFs and publishing',url:'resources.html',text:'PDF preview Meta setup API guide GitHub Pages'},
     {title:'GET /api/v1/posts',url:'api-reference.html#get-posts',text:'Posts pagination_size after get_all max_results since until'},
     {title:'GET /api/v1/posts/page',url:'api-reference.html#get-page',text:'Page information FBPage'},
     {title:'GET /api/v1/posts/{post_id}',url:'api-reference.html#get-post',text:'Single post FBPost'},
@@ -433,7 +517,8 @@ def render_route(item: dict) -> str:
   {"<h3>Request body</h3>" + body if body else ""}
   <h3>Request examples</h3>{examples}
   <h3>Call flow</h3><div class="sequence-wrap">{ROUTE_GRAPHS[item["graph"]]}</div>
-  <h3>Response and notes</h3><p>{e(item["response"])}</p>{notes}{source}
+  <p class="diagram-note">Diagram paths are relative to <code>backendmini/</code>. Related files are listed below.</p>{source}
+  <h3>Response and notes</h3><p>{e(item["response"])}</p>{notes}
 </section>'''
 
 
@@ -622,6 +707,10 @@ ARCHITECTURE = f'''
   </dl>
 </section>
 <script data-diagram-explore>{EXPLORE_JS}</script>
+<h2>Application startup</h2>
+<p>The entry point starts the app. The app registers the routers and creates the shared client during its lifespan.</p>
+<div class="sequence-wrap">{STARTUP_FLOW}</div>
+<p>Paths in diagrams are relative to <code>backendmini/</code> unless they identify an external service. A wildcard denotes the matching feature module.</p>
 <h2>Folder map</h2>
 <p>Routers handle HTTP input. Services connect routers to libraries. The libraries call Meta or the local decision model.</p>
 '''+code('''backendmini/
@@ -689,6 +778,8 @@ GRAPH_CLIENT = r'''
 <h2>Public methods</h2>
 '''+table(["Method","Graph request or result"],[["get_page_info()","GET /{page_id}. Returns FBPage."],["get_all_posts()","GET /{page_id}/posts. Returns one page or follows all pages."],["get_post_details(post_id)","GET /{post_id}. Returns FBPost."],["get_comments_page(post_id)","GET /{post_id}/comments. Returns a FBCommentPage."],["get_comments(post_id)","Yields comments from /{post_id}/comments. Can request top-level only or a flat stream."],["get_replies_page(comment_id)","GET /{comment_id}/comments. Returns a FBCommentPage."],["get_replies(comment_id)","Yields replies to one comment."],["get_comment_details(comment_id)","GET /{comment_id}. Returns FBComment."],["get_comment_threads(post_id)","Reads comments and builds nested reply trees."],["create_reply(comment_id, message)","POST /{comment_id}/comments."],["delete_comment(comment_id)","DELETE /{comment_id}."]])+r'''
 <h2 id="pagination">Pagination</h2>
+<p>This example follows posts through the client. When <code>get_all=False</code>, the client returns one page with its cursor. When <code>get_all=True</code>, it follows available next links until the end or the requested total limit.</p>
+<div class="sequence-wrap">'''+PAGINATION_FLOW+r'''</div>
 <h3>One page</h3>
 <p><code>_request_collection_page()</code> sends one request. It can add an <code>after</code> cursor. It returns items, has_more, and next_cursor.</p>
 <h3>All pages</h3>
@@ -729,6 +820,8 @@ GRAPH_CLIENT = r'''
     "reactions.type(ANGRY).limit(0).summary(true).as(angry)",
 ]''', 'python')+r'''
 <h2>Models</h2>
+<p>The client converts Graph JSON to library models. The service returns the result to the route, where FastAPI applies the response model when one is declared.</p>
+<div class="sequence-wrap">'''+MODEL_FLOW+r'''</div>
 <p><code>FBModel</code> ignores unknown Graph fields, allows field aliases, and is frozen. A field that is not declared in a model is not kept.</p>
 <p><code>FBPost</code>, <code>FBComment</code>, and <code>FBPage</code> are in <code>libs/meta_graph_client/models.py</code>. Page envelopes are <code>FBPostPage</code> and <code>FBCommentPage</code>.</p>
 <p>Use the same FBComment model for comments and replies. Replies can have a parent, a reaction count group, an attachment, and nested replies.</p>
@@ -873,7 +966,7 @@ REVIEW = r'''
   <text x="111" y="70">Meta Graph API</text><text x="365" y="70">GraphClient</text><text x="619" y="70">FastAPI handler</text><text x="861" y="70">HTTP JSON</text>
  </g>
  <g fill="var(--muted)" font-family="monospace" font-size="10" text-anchor="middle">
-  <text x="111" y="89">error body</text><text x="365" y="89">typed exception</text><text x="619" y="89">status + error code</text><text x="861" y="89">error object</text>
+  <text x="111" y="89">error body</text><text x="365" y="89">libs/meta_graph_client/client.py</text><text x="619" y="89">app/core/exception_handlers.py</text><text x="861" y="89">error object</text>
  </g>
  <g fill="none" stroke="#7a8492" stroke-width="1.5" marker-end="url(#error-arrow)"><path d="M206 76H260"/><path d="M460 76H514"/><path d="M714 76H768"/></g>
 </svg>
@@ -913,9 +1006,6 @@ RESOURCES = r'''
 </ol>
 <p>Site URL: <a href="https://madhuryapasan.github.io/Facebook-Comment-Analyzer/">https://madhuryapasan.github.io/Facebook-Comment-Analyzer/</a>.</p>
 <p>See GitHub's <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noreferrer">publishing source guide</a>.</p>
-<h2>Writing standard</h2>
-<p>This site uses ASD-STE100 Issue 9 as a writing guide. It has not had a formal STE dictionary review.</p>
-<p><a href="https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf" target="_blank" rel="noreferrer">Read ASD-STE100 Issue 9</a>.</p>
 '''
 
 

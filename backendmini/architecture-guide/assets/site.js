@@ -84,3 +84,36 @@
   routeFilter?.addEventListener('input',()=>{const q=routeFilter.value.toLowerCase();let visible=0;document.querySelectorAll('.api-entry').forEach(entry=>{const show=entry.dataset.search.toLowerCase().includes(q);entry.hidden=!show;if(show)visible++;});const empty=document.getElementById('route-empty');if(empty)empty.hidden=visible>0;});
 
 })();
+
+(() => {
+  if (!('HTMLDialogElement' in window)) return;
+  for (const button of document.querySelectorAll('[data-expand-map]')) {
+    const map = button.nextElementSibling;
+    if (!map?.classList.contains('endpoint-map')) continue;
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      const placeholder = document.createComment('map location');
+      map.before(placeholder);
+      const dialog = document.createElement('dialog');
+      dialog.className = 'map-dialog';
+      const header = document.createElement('div');
+      header.className = 'map-dialog-header';
+      const title = document.createElement('strong');
+      title.textContent = 'Connected developer map';
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'map-expand';
+      close.textContent = 'Close';
+      close.addEventListener('click', () => dialog.close());
+      header.append(title, close);
+      dialog.append(header, map);
+      document.body.append(dialog);
+      dialog.addEventListener('close', () => {
+        placeholder.replaceWith(map);
+        dialog.remove();
+        button.focus();
+      }, {once: true});
+      dialog.showModal();
+    });
+  }
+})();

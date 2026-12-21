@@ -39,3 +39,23 @@ body[data-page=architecture] .doc-layout{grid-template-columns:minmax(0,1080px) 
 .c4-link b{font-size:1.2rem;color:var(--link);line-height:1}
 .diagram-note{font-size:.75rem;color:var(--muted)}
 .error-flow{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:6px;background:var(--paper-soft);margin:1rem 0}
+
+.endpoint-map{overflow-x:auto;border:1px solid var(--rule);border-radius:6px;margin:1rem 0;background:var(--paper)}
+.endpoint-map svg{display:block;width:100%;min-width:1500px;height:auto}
+.map-node rect{stroke-width:1.5}
+.map-node.change rect{fill:#e2f1e7;stroke:#39734b}
+.map-node.conditional rect{fill:#fff0d5;stroke:#996818}
+.map-node.keep rect{fill:#e8ebef;stroke:#68748a}
+.map-name{font:600 17px system-ui;fill:#20283a}
+.map-file,.map-member{font:12px ui-monospace,Consolas,monospace;fill:#38445a}
+.map-divider{stroke:#9da7b4;stroke-width:1}
+.map-edge path{fill:none;stroke:#65758b;stroke-width:1.8}
+.map-edge.data path{stroke-dasharray:5 4}
+.map-edge.external path{stroke:#2459a6}
+.map-edge text,.map-label text{font:600 13px system-ui;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:5;stroke-linejoin:round}
+.map-expand{border:1px solid var(--rule-strong);border-radius:5px;background:var(--paper);padding:.35rem .7rem;font-size:.8rem}
+.map-dialog{width:96vw;max-width:96vw;max-height:94vh;padding:1rem;border:1px solid var(--rule-strong);border-radius:8px;background:var(--paper);color:var(--ink)}
+.map-dialog::backdrop{background:rgba(20,25,35,.55)}
+.map-dialog .endpoint-map{max-height:78vh}
+.map-dialog-header{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+@media print{.map-expand{display:none}.endpoint-map{overflow:visible}.endpoint-map svg{min-width:0}}

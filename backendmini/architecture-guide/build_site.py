@@ -6,6 +6,7 @@ import shutil
 from pathlib import Path
 
 import documentation_pages as docs
+import endpoint_maps
 
 
 SITE = Path(__file__).resolve().parent
@@ -167,7 +168,7 @@ def shell(page_id: str, title: str, subtitle: str, content: str, section: str) -
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{e(subtitle)}">
-  <title>{e(title)} · Backend Mini docs</title>
+  <title>{e(title)} · Meta Graph API Backend</title>
   <link rel="stylesheet" href="assets/site.css">
   <script src="assets/site.js" defer></script>
 </head>
@@ -175,7 +176,7 @@ def shell(page_id: str, title: str, subtitle: str, content: str, section: str) -
   <a class="skip-link" href="#doc-content">Skip to content</a>
   <div class="site-shell">
     <aside class="sidebar" id="sidebar">
-      <a class="brand" href="index.html"><span class="brand-mark">BM</span><span><strong>Backend Mini</strong><small>Project docs</small></span></a>
+      <a class="brand" href="index.html"><span class="brand-mark">MG</span><span><strong>Meta Graph API Backend</strong><small>Project docs</small></span></a>
       <div class="search-wrap">
         <label class="sr-only" for="docs-search">Search pages and routes</label>
         <input id="docs-search" type="search" placeholder="Search docs..." autocomplete="off" aria-controls="search-results">
@@ -183,7 +184,7 @@ def shell(page_id: str, title: str, subtitle: str, content: str, section: str) -
         <div id="search-results" class="search-results" role="listbox" hidden></div>
       </div>
       <nav class="side-nav" id="side-nav" aria-label="Documentation">{''.join(nav)}</nav>
-      <div class="sidebar-foot"><span>backendmini</span><span>v0.1.0</span></div>
+      <div class="sidebar-foot"><span>Graph API</span><span>v0.1.0</span></div>
     </aside>
     <button class="nav-scrim" id="nav-scrim" aria-label="Close navigation" hidden></button>
     <div class="content-shell">
@@ -532,6 +533,7 @@ def render_route(item: dict) -> str:
   {"<h3>Request body</h3>" + body if body else ""}
   <h3>Request examples</h3>{examples}
   <h3>Call flow</h3><div class="sequence-wrap">{ROUTE_GRAPHS[item["graph"]]}</div>
+  {endpoint_maps.section(item["graph"])}
   <p class="diagram-note">Diagram paths are relative to <code>backendmini/</code>. Related files are listed below.</p>{source}
   <h3>Response and notes</h3><p>{e(item["response"])}</p>{notes}
 </section>'''
@@ -569,7 +571,7 @@ def page_content(page_id: str) -> str:
 
 INDEX = r'''
 <div class="pill-row"><span class="pill">FastAPI</span><span class="pill">Meta Graph API</span><span class="pill">Pydantic</span><span class="pill">Ollama</span><span class="pill">No database code</span></div>
-<p>Backend Mini provides an API for one configured Facebook Page. It reads posts, comments, and replies from Meta. It can also create or delete replies and build comment reports.</p>
+<p>Meta Graph API Backend provides an API for one configured Facebook Page. It reads posts, comments, and replies from Meta. It can also create or delete replies and build comment reports.</p>
 <p>The report endpoint uses a local Ollama decision model. The service returns counts and comment IDs. It does not store report data.</p>
 <div class="note"><p class="note-title">Current scope</p><p>This backend does not connect to a database. It uses a Page access token from its environment. The API routes do not check the identity of the caller.</p></div>
 <h2>Choose a guide</h2>
@@ -1055,19 +1057,19 @@ def main() -> None:
         "reading": ("Documentation map", "Find a tutorial, a task guide, a reference, or an explanation.", "Start here"),
         "openapi": ("OpenAPI guide", "Use the generated API reference and trace its schemas to Python models.", "Use the API"),
         "c4": ("C4 architecture diagrams", "See the system and its components at three levels.", "Understand the code"),
-        "index": ("Backend Mini documentation", "A practical guide to the FastAPI service, Meta Graph API client, endpoints, and report.", "Project guide"),
+        "index": ("Meta Graph API Backend documentation", "A practical guide to the FastAPI service, Meta Graph API client, endpoints, and report.", "Project guide"),
         "audiences": ("For teams and stakeholders", "What the backend does, what the report counts, and what a caller should know.", "Start here"),
         "setup": ("Getting started", "Configure a Page token and Ollama, start the backend, and open the live API docs.", "Use the API"),
         "api": ("API reference", "Current routes, parameters, examples, response models, errors, and call flows.", "Use the API"),
-        "architecture": ("Architecture", "See the folders, files, functions, models, and external services that form Backend Mini.", "Understand the code"),
+        "architecture": ("Architecture", "See the folders, files, functions, models, and external services that form the Meta Graph API Backend.", "Understand the code"),
         "graph-client": ("Meta Graph API client", "Understand GraphClient requests, fields, Pydantic models, pagination, and errors.", "Understand the code"),
         "report": ("Comment report", "Understand how comments reach CommentReport and how its counts are produced.", "Understand the code"),
         "developer": ("Developer guide", "Add an endpoint, GraphClient method, setting, error, or model field.", "Build and maintain"),
         "review": ("Code review", "Current implementation findings with impact and suggested follow-up.", "Build and maintain"),
         "resources": ("PDFs and publishing", "Preview the project guides and publish this static site with GitHub Pages.", "Build and maintain"),
     }
-    (SITE / "assets" / "site.css").write_text(CSS + CSS_OVERRIDES, encoding="utf-8")
-    (SITE / "assets" / "site.js").write_text(JS, encoding="utf-8")
+    (SITE / "assets" / "site.css").write_text(CSS + CSS_OVERRIDES + endpoint_maps.CSS, encoding="utf-8")
+    (SITE / "assets" / "site.js").write_text(JS + endpoint_maps.JS, encoding="utf-8")
     for page_id, (title, subtitle, section) in pages.items():
         destination = SITE / dict((key, href) for key, _, href, _ in PAGES)[page_id]
         destination.write_text(shell(page_id, title, subtitle, page_content(page_id), section), encoding="utf-8")
@@ -1075,4 +1077,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

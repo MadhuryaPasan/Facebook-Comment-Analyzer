@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="See the folders, files, functions, models, and external services that form Backend Mini.">
-  <title>Architecture · Backend Mini docs</title>
+  <meta name="description" content="See the folders, files, functions, models, and external services that form the Meta Graph API Backend.">
+  <title>Architecture · Meta Graph API Backend</title>
   <link rel="stylesheet" href="assets/site.css">
   <script src="assets/site.js" defer></script>
 </head>
@@ -12,7 +12,7 @@
   <a class="skip-link" href="#doc-content">Skip to content</a>
   <div class="site-shell">
     <aside class="sidebar" id="sidebar">
-      <a class="brand" href="index.html"><span class="brand-mark">BM</span><span><strong>Backend Mini</strong><small>Project docs</small></span></a>
+      <a class="brand" href="index.html"><span class="brand-mark">MG</span><span><strong>Meta Graph API Backend</strong><small>Project docs</small></span></a>
       <div class="search-wrap">
         <label class="sr-only" for="docs-search">Search pages and routes</label>
         <input id="docs-search" type="search" placeholder="Search docs..." autocomplete="off" aria-controls="search-results">
@@ -20,7 +20,7 @@
         <div id="search-results" class="search-results" role="listbox" hidden></div>
       </div>
       <nav class="side-nav" id="side-nav" aria-label="Documentation"><p class="nav-group">Start here</p><a class="nav-link" data-search="Overview project fastapi meta graph api ollama stakeholders" href="index.html">Overview</a><a class="nav-link" data-search="For teams and stakeholders non-technical users limits report meanings" href="for-teams.html">For teams and stakeholders</a><a class="nav-link" data-search="Documentation map diataxis tutorial how-to reference explanation" href="documentation-map.html">Documentation map</a><p class="nav-group">Use the API</p><a class="nav-link" data-search="Getting started python uv env token page id ollama run docs" href="getting-started.html">Getting started</a><a class="nav-link" data-search="API reference routes endpoints posts comments replies report pagination" href="api-reference.html">API reference</a><a class="nav-link" data-search="OpenAPI guide swagger redoc schema openapi json fastapi" href="openapi.html">OpenAPI guide</a><p class="nav-group">Understand the code</p><a class="nav-link" data-search="Architecture folders files functions connections flow middleware" href="architecture.html" aria-current="page">Architecture</a><a class="nav-link" data-search="C4 diagrams architecture context container component diagrams" href="c4.html">C4 diagrams</a><a class="nav-link" data-search="Graph API client GraphClient fields models pagination errors" href="graph-client.html">Graph API client</a><a class="nav-link" data-search="Comment report CommentReport TypeSafe Ollama DTO spam sentiment urgency issues" href="comment-report.html">Comment report</a><p class="nav-group">Build and maintain</p><a class="nav-link" data-search="Developer guide new endpoint function router service dto pydantic models" href="developer-guide.html">Developer guide</a><a class="nav-link" data-search="Code review cors duplicated request collection page dependency response model" href="code-review.html">Code review</a><a class="nav-link" data-search="PDFs and publishing pdf preview github pages documentation standard" href="resources.html">PDFs and publishing</a></nav>
-      <div class="sidebar-foot"><span>backendmini</span><span>v0.1.0</span></div>
+      <div class="sidebar-foot"><span>Graph API</span><span>v0.1.0</span></div>
     </aside>
     <button class="nav-scrim" id="nav-scrim" aria-label="Close navigation" hidden></button>
     <div class="content-shell">
@@ -36,7 +36,7 @@
         <main class="doc-content" id="doc-content" tabindex="-1">
           <p class="eyebrow">Understand the code</p>
           <h1>Architecture</h1>
-          <p class="page-lead">See the folders, files, functions, models, and external services that form Backend Mini.</p>
+          <p class="page-lead">See the folders, files, functions, models, and external services that form the Meta Graph API Backend.</p>
           
 <p>The app creates one GraphClient at startup. A route gets it from GraphClientDependency. The route passes it to its module service.</p>
 <section class="overview-root" data-explore-root>

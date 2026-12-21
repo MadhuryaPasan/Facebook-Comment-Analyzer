@@ -89,14 +89,14 @@ C4 = C4.format(
         diagram_row("Response model inheritance", [("PostPageResponseDTO", "app/modules/posts/models/schemas.py"), ("FBPostPage", "libs/meta_graph_client/models.py")], ["extends"])
     ),
     context=(
-        diagram_row("API access", [("API caller", "Person or client app"), ("Backend Mini", "Facebook comment analysis")], ["HTTP"]) +
-        diagram_row("Facebook data", [("Backend Mini", "Requests Page data"), ("Meta Graph API", "External system")], ["Graph API"]) +
-        diagram_row("Report classification", [("Backend Mini", "Sends comment text"), ("Ollama", "Runs the decision model")], ["Model request"])
+        diagram_row("API access", [("API caller", "Person or client app"), ("Meta Graph API Backend", "Facebook comment analysis")], ["HTTP"]) +
+        diagram_row("Facebook data", [("Meta Graph API Backend", "Requests Page data"), ("Meta Graph API", "External system")], ["Graph API"]) +
+        diagram_row("Report classification", [("Meta Graph API Backend", "Sends comment text"), ("Ollama", "Runs the decision model")], ["Model request"])
     ),
     container=(
-        diagram_row("Application", [("API caller", "HTTP client"), ("Backend Mini", "Python / FastAPI")], ["HTTP"]) +
-        diagram_row("Facebook data", [("Backend Mini", "Python application"), ("Meta Graph API", "Facebook data")], ["Graph requests"]) +
-        diagram_row("Model calls", [("Backend Mini", "Python application"), ("Ollama", "Local model server")], ["Model requests"])
+        diagram_row("Application", [("API caller", "HTTP client"), ("Meta Graph API Backend", "Python / FastAPI")], ["HTTP"]) +
+        diagram_row("Facebook data", [("Meta Graph API Backend", "Python application"), ("Meta Graph API", "Facebook data")], ["Graph requests"]) +
+        diagram_row("Model calls", [("Meta Graph API Backend", "Python application"), ("Ollama", "Local model server")], ["Model requests"])
     ),
     component=(
         diagram_row("Post and comment data", [("Feature router", "app/modules/*/router.py"), ("Feature service", "app/modules/*/service.py"), ("GraphClient", "libs/meta_graph_client/client.py")], ["calls", "calls"]) +

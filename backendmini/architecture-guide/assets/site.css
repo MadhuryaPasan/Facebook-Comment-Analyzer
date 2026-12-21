@@ -42,6 +42,13 @@ body[data-page=architecture] .doc-layout{grid-template-columns:minmax(0,1080px) 
 
 .endpoint-map{overflow-x:auto;border:1px solid var(--rule);border-radius:6px;margin:1rem 0;background:var(--paper)}
 .endpoint-map svg{display:block;width:100%;min-width:1500px;height:auto}
+.map-legend{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;list-style:none;padding:0;margin:.8rem 0;font-size:.8rem}
+.map-legend li{display:flex;align-items:center;gap:.45rem;margin:0}
+.legend-box{display:inline-block;width:1.25rem;height:1rem;border:1.5px solid;border-radius:3px;flex:none}
+.legend-box.change{background:#e2f1e7;border-color:#39734b}
+.legend-box.conditional{background:#fff0d5;border-color:#996818}
+.legend-box.keep{background:#e8ebef;border-color:#68748a}
+.legend-arrow{font:600 1rem ui-monospace,monospace;color:var(--muted);white-space:nowrap}
 .map-node rect{stroke-width:1.5}
 .map-node.change rect{fill:#e2f1e7;stroke:#39734b}
 .map-node.conditional rect{fill:#fff0d5;stroke:#996818}
